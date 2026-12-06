@@ -1,0 +1,2973 @@
+# =====================================================================
+#  OSMANLI TÜRKÇESİ İMLÂ KURALLARI — ders kitabından dijitalleştirildi
+#  Kapsanan sayfalar: 13, 14, 16, 17, 21–34, 36–60, 63–72, 121–126, 128–137
+#    (15, 18–20, 35, 61–62, 127 fotoğraflarda yoktu; 73–120 Arapça/Farsça dilbilgisi, bilinçli olarak alınmadı)
+#  Yön: Latin harfli Türkçe  ->  Osmanlıca (Arap harfli)
+#
+#  Kullanım
+#    * Tamamını prompt'a koymak için: rules_prompt.md (aynı içerik, kısaltılmış)
+#    * Araç (tool) ile sorgulamak için: bu dosya. Her kuralın sabit bir `id`'si,
+#      `tags` alanı (ses/harf/konu) ve en altta `index` vardır.
+#
+#  Alanlar
+#    id        sabit kimlik
+#    title     kısa başlık
+#    page      kitap sayfası
+#    scope     kök | ek | metin | köken | kalıp
+#                kök   = isimlerin yalın hâli ve fiil kökleri (TRO-01)
+#                ek    = ekler (kitabın sonraki bölümlerinde detaylanacak)
+#                kalıp = kurala bağlanamayan, ezberlenmiş yazımlar
+#    strength  zorunlu | genellikle | isteğe bağlı
+#    rule      kitabın ifadesi (sadık özet)
+#    apply     uygulama talimatı (karar prosedürü)
+#    form      (ek kuralları) ekin Osmanlıca kalıp yazımı
+#    examples  "latince: osmanlıca"
+#    exceptions
+#    note      kitapta olmayan açıklama / yorum (açıkça belirtilmiştir)
+#    related   ilgili kurallar
+#    tags      sorgu için ses, harf ve konu etiketleri
+#    paradigm  (çekim tabloları) 6 şahıs: [1t, 2t, 3t, 1ç, 2ç, 3ç]
+#
+#  Ayrıca: word_analyses (kitabın morfem çözümlemeleri) ve sentence_analyses
+#  (tam cümle + yanlış/doğru/izah) bölümleri few-shot örnek olarak kullanılabilir.
+#
+#  BELİRSİZ OKUMALAR: El yazısından emin okunamayan her şey "(?)" ile işaretlidir.
+#    - Osmanlıca değerin sonunda "(?)": Osmanlıca okuma şüpheli.
+#    - Latince anahtarda "(?)": hangi kelime olduğu şüpheli (Osmanlıca okumadan çıkarıldı).
+#    - "(Latincesi okunamadı)" / "(okunamadı)": kelime tespit edilemedi, yalnızca Osmanlıca okuma verildi.
+#    Tümünü bulmak için dosyada "(?)" ve "okunamadı" araması yeterlidir.
+# =====================================================================
+
+meta:
+  terms:
+    okutucu: "Sesli harfleri gösteren harfler: ا ە و ی (hurûf-ı imlâ). Okunmadıkları hâlde yazıldıklarında hurûf-ı resmiye denir."
+    kalın_sesli: [a, ı, o, u]
+    ince_sesli: [e, i, ö, ü]
+    açık_hece: "Sesli harf ile biten hece (pe-çe-te)."
+    kapalı_hece: "Sessiz harf ile biten hece (pel-tek)."
+    sâkin: "Sesli harf almayan, bir önceki harfe tutturularak okunan sessiz (kas, as-kı)."
+    yalın_hâl: "Hiç ek almamış isim."
+    fiil_kökü: "2. tekil şahıs emir hâli (yaz, oku, bekle)."
+  notation:
+    he: "Okutucu he (e/a sesi) ە (U+06D5) ile, ünsüz h ise ه (U+0647) ile yazılır: hep هپ, zihin ذهن, günah گناه — ama dede دده, telefon تلەفون. ە sola bağlanmadığı için HE-04 kendiliğinden sağlanır; ZWNJ gerekmez."
+    zwnj: "ZWNJ (U+200C) yalnızca okutucu ye'nin isim ekinden ayrıldığı yerde kullanılır (YE-03): طوغری‌یە."
+    hece_bolme: "Türkçe hece bölme: her hecede bir sesli vardır; iki sesli arasındaki ünsüz kümesinin son ünsüzü sonraki heceye geçer (ka-bak, ter-zi, Türk-çe)."
+  unicode_note: >
+    Bu dosyada okutucu he = ە (U+06D5), ünsüz h = ه (U+0647), izafet he'si = ۀ (U+06C0 = ە + hemze), ye üstü hemze-i izafet = ئ (U+0626).
+    Risale-i Nur verisi aynı tercihi kullanır. İmlâ kılavuzu her he'yi ه ile yazar; RAG'a vermeden önce
+    Latin karşılığı sesliyle (e/a) biten/eşleşen ه'ler ە'ye çevrilmelidir (sondaki ه her zaman okutucu değildir:
+    günah گناه, şâh شاه, vech وجه). Ye (ي/ى -> ی) ve kef (ک -> ك) farklılıkları ayrıca normalleştirilmelidir. Risale verisi YE-03'teki ayrı yazımda ZWNJ yerine U+200A (hair space) kullanıyor; karşılaştırmadan önce U+200A -> U+200C çevrilmelidir.
+
+# ---------------------------------------------------------------------
+# ALFABE (s.13)
+# ---------------------------------------------------------------------
+alphabet:
+  note: "Kur'ân elifbâsında 28 harf + lâmelif = 29; Osmanlıcada 34 harf. Hemze (ء) ve hâ-i resmiye (ة) bazı tasniflerde ayrı harf sayılır."
+  letters:
+    - {char: "ا", name: elif,    sounds: "a, e (kelime başında taşıyıcı)", joins_next: false}
+    - {char: "ب", name: be,      sounds: "b"}
+    - {char: "پ", name: pe,      sounds: "p", origin: Farsça}
+    - {char: "ت", name: te,      sounds: "t (ince)"}
+    - {char: "ث", name: se,      sounds: "s", turkish_words: never}
+    - {char: "ج", name: cim,     sounds: "c"}
+    - {char: "چ", name: çe,      sounds: "ç", origin: Farsça}
+    - {char: "ح", name: ha,      sounds: "h", turkish_words: never}
+    - {char: "خ", name: hı,      sounds: "h (kalın)"}
+    - {char: "د", name: dal,     sounds: "d (ince)", joins_next: false}
+    - {char: "ذ", name: zel,     sounds: "z", turkish_words: never, joins_next: false}
+    - {char: "ر", name: ra,      sounds: "r", joins_next: false}
+    - {char: "ز", name: ze,      sounds: "z", joins_next: false}
+    - {char: "ژ", name: je,      sounds: "j", origin: Farsça, joins_next: false}
+    - {char: "س", name: sin,     sounds: "s (ince)"}
+    - {char: "ش", name: şın,     sounds: "ş"}
+    - {char: "ص", name: sad,     sounds: "s (kalın)"}
+    - {char: "ض", name: dad,     sounds: "d veya z (kalın)", turkish_words: never}
+    - {char: "ط", name: tı,      sounds: "t, d (kalın)"}
+    - {char: "ظ", name: zı,      sounds: "z (kalın)", turkish_words: never}
+    - {char: "ع", name: ayın,    sounds: "' (ayın)", turkish_words: never}
+    - {char: "غ", name: gayın,   sounds: "g, ğ (kalın)"}
+    - {char: "ف", name: fe,      sounds: "f"}
+    - {char: "ق", name: kaf,     sounds: "k (kalın)"}
+    - {char: "ك", name: kef,     sounds: "k (ince); kâf-ı yâyî olarak ğ/y/v"}
+    - {char: "گ", name: gef,     sounds: "g (ince)", origin: Farsça}
+    - {char: "ڭ", name: nef,     sounds: "nazal n (ñ)", origin: Türkçe}
+    - {char: "ل", name: lam,     sounds: "l"}
+    - {char: "م", name: mim,     sounds: "m"}
+    - {char: "ن", name: nun,     sounds: "n"}
+    - {char: "و", name: vav,     sounds: "v, o, ö, u, ü", joins_next: false}
+    - {char: "ه", name: he,      sounds: "h, e, a", note: "Okutucu (e/a) olarak kullanıldığında ە (U+06D5) ile yazılır; ünsüz h için ه."}
+    - {char: "لا", name: lamelif, sounds: "la", joins_next: false}
+    - {char: "ی", name: ye,      sounds: "y, ı, i"}
+  munfasila: "Kendinden sonraki harfe bağlanmayan harfler (hurûf-ı munfasıla): ا د ذ ر ز ژ و لا"
+
+rules:
+
+# ---------------------------------------------------------------------
+# METİN DÜZEYİ: noktalama ve rakamlar (s.14, 17)
+# ---------------------------------------------------------------------
+  - id: PUNCT-01
+    title: Farklı yazılan noktalama işaretleri
+    page: 14
+    scope: metin
+    strength: zorunlu
+    rule: "Virgül ، , noktalı virgül ؛ , soru işareti ؟ olarak yazılır."
+    apply: "',' -> '،'   ';' -> '؛'   '?' -> '؟'. Diğer işaretler aynen kalır."
+    tags: [noktalama]
+
+  - id: NUM-01
+    title: Rakamlar
+    page: 17
+    scope: metin
+    strength: zorunlu
+    rule: "Rakamlar: ٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩"
+    apply: "0–9 rakamlarını ٠–٩ ile değiştir."
+    examples: {"1071": "١٠٧١", "29/5/1452": "٢٩/٥/١٤٥٢", "15 Temmuz 2016": "١٥ تموز ٢٠١٦"}
+    tags: [rakam, sayı]
+
+  - id: NUM-02
+    title: Rakamların yönü
+    page: 17
+    scope: metin
+    strength: zorunlu
+    rule: "Rakamlar soldan sağa yazılır; fakat yazı ile yazıldıklarında sağdan sola ve her basamak ayrı yazılır."
+    apply: "Rakam dizilerinin sırasını değiştirme. Sayı yazıyla yazılırsa her basamak ayrı kelimedir."
+    examples: {"on bir": "اون بر", "iki yüz": "ایكی یوز", "yedi bin": "یدی بیڭ", "üç milyon": "اوچ میلیون", "bir milyar": "بر میلیار", "otuz iki": "اوتوز ایكی"}
+    related: [KLS-01]
+    tags: [rakam, sayı]
+
+# ---------------------------------------------------------------------
+# GENEL: okutucular ve kalın/ince harfler (s.16–17)
+# ---------------------------------------------------------------------
+  - id: OKT-00
+    title: Okutucu harfler
+    page: 16
+    scope: kök
+    strength: zorunlu
+    rule: "Türkçedeki sekiz sesli harf için Osmanlıca imlâda dört okutucu harf kullanılır; bu harfler kendi sesleriyle de okunur."
+    apply: "a -> ا ; e (ve kelime sonunda a) -> ە ; o, ö, u, ü -> و ; ı, i -> ی. Ne zaman yazılıp ne zaman yazılmayacağı ELF, HE, VAV, YE kurallarındadır."
+    examples: {baba: "بابا", dede: "ددە", bu: "بو", bilgi: "بیلگی"}
+    related: [ELF-01, HE-01, VAV-01, YE-01]
+    tags: [okutucu, sesli, a, e, o, ö, u, ü, ı, i]
+
+  - id: KI-01
+    title: Kalın ve ince karşılığı olan harfler
+    page: 17
+    scope: kök
+    strength: zorunlu
+    rule: "Bazı seslerin kalın ve ince karşılığı vardır. Bunların bilinmesi Türkçe kelimelerin okunmasında ve yazılmasında büyük ehemmiyete sahiptir."
+    apply: >
+      Ünsüzün bulunduğu hecenin seslisi kalınsa (a ı o u) kalın harfi, inceyse (e i ö ü) ince harfi kullan:
+      s: ص / س   k: ق / ك   h: خ / ه   g-ğ: غ / گ   t: ط / ت   d: ط / د.
+      s, t ve d için ek kısıtlar SAD-*, TI-*, ST-* kurallarındadır.
+    examples: {sırt: "صیرت", silgi: "سیلگی", kor: "قور", kör: "كور", hızlı: "خیزلی", hep: "هپ", ağrı: "آغری", eğri: "اگری", top: "طوپ", tüp: "توپ"}
+    related: [KI-02, SAD-01, TI-01, TI-05, KEF-01, KEF-02]
+    tags: [kalın, ince, s, k, h, g, ğ, t, d, ص, س, ق, ك, خ, ه, غ, گ, ط, ت, د]
+
+  - id: KI-02
+    title: Hem kalın hem ince okunan harfler
+    page: 17
+    scope: kök
+    strength: zorunlu
+    rule: "Diğer harfler hem ince hem kalın sesle okunabilir."
+    apply: "b ب, p پ, c ج, ç چ, f ف, j ژ, l ل, m م, n ن, r ر, ş ش, v و, y ی, z ز (seslinin kalın/ince olmasından bağımsız)."
+    examples: {bal: "بال", bel: "بل", pul: "پول", pil: "پیل", çay: "چای", çiçek: "چیچك", araba: "آرابە", zor: "زور", jandarma: "ژاندارمە", şişe: "شیشە", fırça: "فیرچە", elek: "الك", temel: "تمل", ana: "آنا", nene: "ننە", var: "وار", yaz: "یاز"}
+    related: [KI-01]
+    tags: [kalın, ince, b, p, c, ç, f, j, l, m, n, r, ş, v, y, z]
+
+# ---------------------------------------------------------------------
+# TÜRKÇE İMLÂNIN KAPSAMI (s.21)
+# ---------------------------------------------------------------------
+  - id: TRO-00
+    title: Türkçe imlâ kaideleri hangi kelimelere uygulanır
+    page: 21
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Türkçe imlâ kaideleri Türkçe asıllı kelimeler için geçerlidir. Arapça ve Farsça asıllı kelimelerin yapısı bozulmaz.
+      Bu iki dil dışındaki (bilhassa batı dilleri) dillerden giren kelimeler Türkçe imlâ kaidelerine göre, telaffuz edildikleri şekliyle yazılır.
+    apply: >
+      Önce kelimenin kökenini belirle (ORG-* kuralları). Türkçe ve batı kökenli kelimelerde bu dosyadaki kök kurallarını uygula.
+      Arapça/Farsça kelimeyi kurala göre türetme; orijinal yazımını kullan (sözlükten/kılavuzdan).
+    related: [ORG-01, ORG-B1, ORG-B2, ORG-B3, ORG-B4, ORG-B5, ORG-B6]
+    tags: [köken, Arapça, Farsça, batı]
+
+  - id: TRO-01
+    title: Kuralların geçerli olduğu biçimler
+    page: 21
+    scope: kök
+    strength: zorunlu
+    rule: "Bu imlâ kaideleri isimlerin yalın hâli ile fiil köklerinin (2. tekil şahıs emir) yazımında geçerlidir."
+    apply: "Okutucu kurallarını ek almamış köke uygula; ekler için ek kurallarına bak."
+    related: [TRO-02]
+    tags: [kök, ek]
+
+  - id: TRO-02
+    title: Eklerde ve sık kelimelerde kalıplaşmış yazım
+    page: 21
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Eklerde, çok kullanıldıklarından okuma ve yazma hızına mâni olmamak için okutucu kaidelerine bütün bütün bağlı kalınmaz;
+      genellikle yazılması gereken okutucular terk edilir ve klişeleşmiş (mebnî) şekilleriyle yazılırlar. Bu kaide ek almadığı
+      hâlde çok kullanılan bazı kelimeler için de geçerlidir.
+    apply: "Eklerin sabit yazımlarını kullan (ek bölümü gelecek). Sık kullanılan kelimeler için KLS-* listelerine bak."
+    related: [KLS-01, KLS-02]
+    tags: [ek, kalıp, mebnî]
+
+# ---------------------------------------------------------------------
+# KÖKEN TESPİTİ (s.21–23)
+# ---------------------------------------------------------------------
+  - id: ORG-01
+    title: Türkçe asıllı kelimelerde kullanılmayan harfler
+    page: 21
+    scope: köken
+    strength: zorunlu
+    rule: >
+      ث ح ذ ض ظ ع harfleri Kur'ân elifbâsında olup Türkçe asıllı kelimelerde kullanılmaz. Bu harflerin geçtiği
+      kelimelerde Türkçe imlâ kuralları aranmaz; Arapçanın kuralları içinde yazılır.
+    apply: "Türkçe kökenli bir kelimeye asla ث ح ذ ض ظ ع yazma. Bu harfleri içeren kelime Arapça/Farsçadır."
+    examples:
+      ث: {sâbit: "ثابت", meselâ: "مثلا", isbât: "اثبات", eser: "اثر", ekseriyâ: "اكثریا", teşebbüs: "تشبث", esnâ: "اثنا"}
+      ح: {hakîm: "حكیم", mahkûm: "محكوم", mahkeme: "محكمە", hacı: "حاجی", hâfız: "حافظ", helal: "حلال", haram: "حرام"}
+      ذ: {zekî: "ذكی", zihin: "ذهن", zevk: "ذوق", zillet: "ذلت", zerre: "ذرە", zelîl: "ذلیل", rezîl: "رذیل"}
+      ظ: {nazar: "نظر", zafer: "ظفر", zâhir: "ظاهر", mazhar: "مظهر", zann: "ظن", îkaz: "ایقاظ", zâlim: "ظالم"}
+      ع: {ârif: "عارف", âlim: "عالم", ma'lûm: "معلوم", umûmî: "عمومی", aded: "عدد", Ali: "علی", men': "منع"}
+    tags: [köken, Arapça, ث, ح, ذ, ض, ظ, ع]
+
+  - id: ORG-02
+    title: Dad (ض) harfinin okunuşu
+    page: 22
+    scope: kalıp
+    strength: zorunlu
+    rule: "Dad harfinin geçtiği kelimeler bazen kalın d, bazen kalın z ile okunur. Bu husus semâîdir; eskiden nasıl işitiliyorsa öyle kabul edilir."
+    apply: "Arapça bir kelimedeki d veya z sesi ض olabilir; bu kurala bağlanamaz, kelimenin bilinen yazımını kullan."
+    examples:
+      kalın_d: {darbe: "ضربە", dalalet: "ضلالت", kadı: "قاضی", darbhane: "ضربخانە", efdal: "افضل", rıdvan: "رضوان", duha: "ضحی"}
+      kalın_z: {zâbıta: "ضابطە", ramazan: "رمضان", farz: "فرض", vuzuh: "وضوح", zıd: "ضد", arz: "ارض", zaîf: "ضعیف"}
+    tags: [köken, Arapça, ض, d, z]
+
+  - id: ORG-B1
+    title: Büyük ünlü uyumu
+    page: 22
+    scope: köken
+    strength: genellikle
+    rule: "Büyük ünlü uyumuna uymayan kelimeler Türkçe değildir. (Türkçe kelimelerde ilk hece kalın sesliyse diğer heceler de kalın, inceyse diğerleri de ince olur.)"
+    apply: "Köke bak (eklere değil). Kökte hem kalın hem ince sesli varsa kelime Türkçe değildir."
+    examples:
+      turkce_degil: {kalem: "قلم", sade: "سادە", düstur: "دستور", selam: "سلام", çare: "چارە", kemal: "كمال", kitap: "كتاب"}
+      turkce: {saman: "صامان", araba: "آرابە", üzüm: "اوزوم", kuru: "قورو", ağaç: "آغاچ", yıldız: "ییلدیز", bilgi: "بیلگی"}
+    tags: [köken, ünlü uyumu]
+
+  - id: ORG-B2
+    title: Uzun sesliler
+    page: 22
+    scope: köken
+    strength: zorunlu
+    rule: "Türkçe kelimelerde uzatılarak okunan sesli harf yoktur."
+    apply: "â, î, û içeren kelime Türkçe değildir."
+    examples: {kâtib: "كاتب", delîl: "دلیل", zuhûr: "ظهور", sâlih: "صالح", tedkîk: "تدقیق", kabûl: "قبول", kâinât: "كائنات"}
+    tags: [köken, uzun sesli, â, î, û]
+
+  - id: ORG-B3
+    title: İnce "â"
+    page: 23
+    scope: köken
+    strength: zorunlu
+    rule: "Türkçede ince 'â' sesi yoktur; Türkçedeki 'a' sesleri kalındır."
+    apply: "kâ, gâ, lâ gibi ince a içeren kelime Türkçe değildir."
+    examples: {lâf: "لاف", hâl: "حال", dükkân: "دكان", rüzgâr: "روزگار", seyrangâh: "سیرانگاه", kâr: "كار", kâğıt: "كاغد"}
+    tags: [köken, â]
+
+  - id: ORG-B4
+    title: Çift ünsüz ve şedde
+    page: 23
+    scope: köken
+    strength: genellikle
+    rule: "Türkçede birkaç istisna dışında kelime köklerinde iki aynı sessiz yan yana bulunmaz. Türkçe kelime ve eklerinde şedde kullanılmaz; icâb ediyorsa harf mükerrer (iki kez) yazılır."
+    apply: "Kökte çift ünsüz varsa kelime büyük ihtimalle Arapçadır. Türkçe bir kelimede çift ünsüz gerekirse harfi iki kez yaz, şedde koyma."
+    examples:
+      arapca: {millet: "ملت", müddet: "مدت", lezzet: "لذت", cennet: "جنت", dikkat: "دقت", hiddet: "حدت", zillet: "ذلت"}
+      turkce_istisna: {elli: "اللی", anne: "آننە"}
+    tags: [köken, çift ünsüz, şedde]
+
+  - id: ORG-B5
+    title: Yan yana iki sesli
+    page: 23
+    scope: köken
+    strength: genellikle
+    rule: "Türkçe kelimelerde iki sesli harf yan yana bulunmaz; bu tarz kelimeler genelde Arapça kökenlidir."
+    apply: "Kökte yan yana iki sesli varsa kelime büyük ihtimalle Arapçadır."
+    examples: {âid: "عائد", şâir: "شاعر", raûf: "رؤف", saîd: "سعید", teessüf: "تأسف", şuûr: "شعور", saat: "ساعت"}
+    tags: [köken, sesli]
+
+  - id: ORG-B6
+    title: İlk hecede iki ünsüz
+    page: 23
+    scope: köken
+    strength: genellikle
+    rule: >
+      Türkçe kelimelerde ilk hecede iki sessiz harf yan yana bulunmaz; bu kelimeler genellikle batı kökenlidir.
+      Kendi dillerindeki orijinal yazımlarında ilk hecelerinde olmayan sesli harf Osmanlıca imlâda da gösterilmez.
+    apply: "Kelime başında ünsüz kümesi varsa batı kökenlidir: telaffuza göre (Türkçe kurallarla) yaz ve kümenin arasına sesli harf koyma."
+    examples: {Fransa: "فرانسە", proje: "پروژە", frenk: "فرنك", program: "پروغرام", kral: "قرال", prens: "پرنس", bravo: "براوو"}
+    tags: [köken, batı]
+
+# ---------------------------------------------------------------------
+# ELİF ve "a" sesi (s.24)
+# ---------------------------------------------------------------------
+  - id: ELF-01
+    title: A sesi elif ile gösterilir
+    page: 24
+    scope: kök
+    strength: zorunlu
+    rule: "'A' sesinin bulunduğu hecelerde 'elif' okutucusu kullanılır (isimlerde ve fiillerde)."
+    apply: "Kelimenin içindeki her a sesini ا ile yaz. Kelime sonundaki a için ELF-04 ve HE-03'e bak."
+    examples: {bayrak: "بایراق", kaygan: "قایغان", çağlayan: "چاغلایان", balaban: "بالابان", tara: "طارا", başla: "باشلا", sakla: "صاقلا", katla: "قاتلا", bayramlaş: "بایراملاش", sağlamlaş: "صاغلاملاش"}
+    related: [ELF-02, ELF-04, HE-03]
+    tags: [a, ا, okutucu]
+
+  - id: ELF-02
+    title: İlk elifin düşürülebilmesi
+    page: 24
+    scope: kök
+    strength: isteğe bağlı
+    rule: "İlk iki hecedeki 'a' seslerini gösteren okutucu eliflerin birincisi, ilk hece kalın harf ile başlamak ve açık hece olmak kaydıyla terk edilebilir."
+    apply: "İlk iki hecenin ikisinde de a varsa, ilk hece açıksa ve kalın harfle (ق ص ط غ خ) başlıyorsa, ilk elif yazılmayabilir. Tam yazım da doğrudur."
+    examples: {kabak: "قاباق / قباق", saban: "صبان", kaval: "قوال", kanat: "قنات", savaş: "صواش", saçak: "صچاق"}
+    related: [ELF-01]
+    tags: [a, ا, okutucu, isteğe bağlı]
+
+  - id: ELF-03
+    title: Kelime başında a
+    page: 24
+    scope: kök
+    strength: zorunlu
+    rule: "Elif harfinin üzerine med işareti konduğunda 'a' sesiyle okunur."
+    apply: "Kelime başındaki a sesini آ ile yaz."
+    examples: {al: "آل", av: "آو", az: "آز", aç: "آچ", ayak: "آیاق", at: "آت", avcı: "آوجی", aşı: "آشی", adım: "آدیم", araç: "آراچ", apartman: "آپارتمان", asansör: "آسانسور", avukat: "آووقات"}
+    tags: [a, آ, kelime başı, med]
+
+  - id: ELF-04
+    title: Fiil köklerinin ve bazı isimlerin sonundaki a
+    page: 24
+    scope: kök
+    strength: zorunlu
+    rule: "Fiil köklerinin ve bazı isimlerin sonuna gelen 'a' sesleri 'elif' okutucusu ile yazılır. (He okutucusu için HE-03.)"
+    apply: "Kelime sonundaki a: fiil köküyse ا; aşağıdaki gibi istisna isimse ا; diğer isimlerde ە (HE-03)."
+    examples:
+      fiil: {yama: "یاما", yıka: "ییقا", oyna: "اوینا", ısla: "ایصلا", tıka: "طیقا", daya: "طایا"}
+      isim_istisna: {baba: "بابا", ana: "آنا", paşa: "پاشا", masa: "ماصا", kaya: "قایا", abla: "آبلا", mama: "ماما"}
+    related: [HE-03]
+    tags: [a, ا, kelime sonu, fiil]
+
+# ---------------------------------------------------------------------
+# HE ve "e - a" sesleri (s.25)
+# ---------------------------------------------------------------------
+  - id: HE-01
+    title: He okutucusunun kullanıldığı heceler
+    page: 25
+    scope: kök
+    strength: zorunlu
+    rule: "'He' okutucusu ilk hecede kullanılmaz; diğer hecelerde açık hece ise kullanılır, kapalı hece ise kullanılmaz."
+    apply: "e sesi: ilk hecedeyse hiçbir şey yazma; sonraki bir hecedeyse ve hece açıksa ە yaz; hece kapalıysa yazma."
+    examples:
+      ilk_hece: {temel: "تمل", serçe: "سرچە", sert: "سرت", ters: "ترس", ceket: "جكت", dede: "ددە", nene: "ننە", dere: "درە", tepe: "تپە", bere: "برە"}
+      acik_hece: {kepenek: "كپەنك", telefon: "تلەفون", gezegen: "گزەگن", kelebek: "كلەبك", sevecen: "سوەجن", peçete: "پچەتە"}
+      kapali_hece: {tekerlek: "تكرلك", yelken: "یلكن", meltem: "ملتم", peltek: "پلتك", mermer: "مرمر"}
+    related: [HE-02, HE-04, YE-05]
+    tags: [e, ە, okutucu, açık hece, kapalı hece]
+
+  - id: HE-02
+    title: Kelime başında e
+    page: 25
+    scope: kök
+    strength: zorunlu
+    rule: "Kelime başlarındaki 'e' sesleri okutucu kullanılmaksızın 'elif' harfi ile gösterilir. Okumayı kolaylaştırmak için bu harfin üzerine 'hemze' de konabilir."
+    apply: "Kelime başındaki e sesini ا ile yaz (isteğe bağlı olarak أ)."
+    examples: {ev: "او / أو", el: "ال / أل", ekmek: "اكمك", ekin: "اكین", eksik: "اكسیك", eski: "اسكی", eğri: "اگری"}
+    tags: [e, ا, أ, kelime başı, hemze]
+
+  - id: HE-03
+    title: İsimlerin ve isim eklerinin sonundaki a
+    page: 25
+    scope: kök
+    strength: zorunlu
+    rule: "İsimlerin yalın hâllerinin, istisnalar hariç tamamı ile isim eklerinin sonlarına gelen 'a' sesleri için 'he' okutucusu kullanılır."
+    apply: "İsmin sonundaki a sesini ە ile yaz (istisnalar ELF-04'te). İsim eklerinin sonundaki a da ە olur."
+    examples:
+      yalin: {salça: "صالچە", balta: "بالطە", yazma: "یازمە", kazma: "قازمە", fırça: "فیرچە", sarma: "صارمە", başka: "باشقە", tarla: "طارلە"}
+      isim_eki: {yanda: "یاندە", bunca: "بونجە", çocuğa: "چوجوغە", sağa: "صاغە", sobaya: "صوبەیە", telefonla: "تلەفونلە"}
+    related: [ELF-04]
+    tags: [a, ە, kelime sonu, isim, ek]
+
+  - id: HE-04
+    title: Okutucu he sonraki harfe bağlanmaz
+    page: 25
+    scope: kök
+    strength: zorunlu
+    rule: "'He' harfi okutucu olarak kullanıldığında kendinden sonra gelen harfle birleşmez."
+    apply: "Okutucu he'yi ە (U+06D5) ile yaz; bu harf sonraki harfe bağlanmadığı için kural kendiliğinden sağlanır."
+    examples: {neden: "نەدن", şişeci: "شیشەجی", "öyle mi": "اویلەمی", telefon: "تلەفون"}
+    tags: [e, a, ە, bağlanma]
+
+# ---------------------------------------------------------------------
+# VAV ve "o - ö - u - ü" sesleri (s.26)
+# ---------------------------------------------------------------------
+  - id: VAV-01
+    title: Okutucu vav
+    page: 26
+    scope: kök
+    strength: zorunlu
+    rule: "Okutucu 'vav' harfi o, ö, u, ü seslerinin bulunduğu hecelerde gösterilir. Okuma ve yazma kolaylığı açısından kalın ve ince harflere dikkat edilir (KI-01)."
+    apply: "Her o, ö, u, ü sesini و ile yaz; çevresindeki ünsüzleri hecenin kalın/ince oluşuna göre seç."
+    examples: {koyun: "قویون", kömür: "كومور", bütün: "بوتون", torun: "طورون", solunum: "صولونوم", sönük: "سونوك", uçurum: "اوچوروم", koku: "قوقو"}
+    related: [KI-01, VAV-02]
+    tags: [o, ö, u, ü, و, okutucu]
+
+  - id: VAV-02
+    title: Vav okutucusunun düşürülebilmesi
+    page: 26
+    scope: kalıp
+    strength: isteğe bağlı
+    rule: "Az da olsa bazı kelimelerde vav okutucusu terk edilebilir. Terk edilmeden yazılsalar da yanlış olmaz."
+    apply: "Tam yazım her zaman doğrudur; kısaltılmış yazım yalnızca şu tür bilinen kelimelerde görülür."
+    examples: {bütün: "بوتون / بتون", büyük: "بویوك / بیوك", çocuk: "چوجوق / چوجق", küçük: "كوچوك / كوچك", bulut: "بولوط / بلوط", buyur: "بویور / بیور", buçuk: "بوچوق / بچوق", dokuz: "طوقوز / طقوز"}
+    tags: [o, ö, u, ü, و, isteğe bağlı]
+
+  - id: VAV-03
+    title: Kelime başında o, ö, u, ü
+    page: 26
+    scope: kök
+    strength: zorunlu
+    rule: >
+      Kelime başlarındaki o, ö, u, ü sesleri 'elif' harfinden sonra 'vav' okutucusu yazılarak gösterilir. Kolaylık için ö ve ü seslerinde
+      elif üzerine hemze konabilir. İstisna olarak 'ölmek' ve 'ürkmek' gibi bazı kelimeler tekne üzerine hemze ile (ئو) yazılmıştır.
+    apply: "Kelime başındaki o/u -> او ; ö/ü -> او (isteğe bağlı أو) ; ölmek, ürkmek gibi kelimeler -> ئو."
+    examples: {o: "او", orman: "اورمان", uzun: "اوزون", uzak: "اوزاق", üzüm: "أوزوم", ördek: "أوردك", üst: "أوست", ölüm: "ئولوم", ürkek: "ئوركك"}
+    tags: [o, ö, u, ü, او, أو, ئو, kelime başı, hemze]
+
+  - id: VAV-04
+    title: İsimlerin sonundaki u, ü
+    page: 26
+    scope: kök
+    strength: zorunlu
+    rule: "İsimlerin sonuna gelen -u, -ü sesleri, istisnalar hariç 'vav' okutucusu ile yazılır."
+    apply: "İsmin (fiilden türemiş isimler dahil) sonundaki u/ü -> و. İstisnalarda ی yazılır."
+    examples:
+      yalin: {bu: "بو", şu: "شو", su: "صو", kuru: "قورو", kötü: "كوتو", boru: "بورو"}
+      fiilden_turemis: {soru: "صورو", doğu: "طوغو", sorgu: "صورغو", dolgu: "طولغو", duygu: "دویغو"}
+    exceptions: {kutu: "قوطی", doğru: "طوغری", kuzu: "قوزی", dolu: "طولی", havlu: "خاولی", Bolu: "بولی", böğrü: "بوگری"}
+    related: [VAV-05]
+    tags: [u, ü, و, ی, kelime sonu, isim]
+
+  - id: VAV-05
+    title: Ek sonundaki u, ü
+    page: 26
+    scope: ek
+    strength: zorunlu
+    rule: "Ek sonlarında bulunan açık hecelerdeki u, ü sesleri 'ye' okutucusu ile gösterilir."
+    apply: "Kök sonundaki u/ü -> و (VAV-04), ama ekin sonundaki u/ü -> ی."
+    examples: {tuz: "طوز", tuzcu: "طوزجی", buz: "بوز", buzlu: "بوزلی", gör: "گور", gördü: "گوردی", "bu mu": "بومی", bul: "بول", bulduğu: "بولدیغی", su: "صو", suyu: "صویی", koştuğu: "قوشدیغی", suçluyu: "صوچلی‌یی"}
+    related: [VAV-04]
+    tags: [u, ü, ی, ek]
+
+# ---------------------------------------------------------------------
+# YE ve "ı - i" sesleri (s.27)
+# ---------------------------------------------------------------------
+  - id: YE-01
+    title: Okutucu ye
+    page: 27
+    scope: kök
+    strength: zorunlu
+    rule: "Okutucu 'ye' harfi ı, i seslerinin bulunduğu hecelerde gösterilir."
+    apply: "Her ı ve i sesini ی ile yaz."
+    examples: {kirpi: "كیرپی", bilgi: "بیلگی", tilki: "تیلكی", bildiri: "بیلدیری", sıkıntı: "صیقینتی", yıldız: "ییلدیز"}
+    tags: [ı, i, ی, okutucu]
+
+  - id: YE-02
+    title: Kelime başında ı, i
+    page: 27
+    scope: kök
+    strength: zorunlu
+    rule: "Kelime başlarındaki ı, i sesleri 'elif' harfinden sonra 'ye' okutucusu yazılarak gösterilir."
+    apply: "Kelime başındaki ı/i -> ای"
+    examples: {iğne: "ایگنە", ilik: "ایلیك", ip: "ایپ", ilk: "ایلك"}
+    tags: [ı, i, ای, kelime başı]
+
+  - id: YE-03
+    title: Ye ile biten kelimeye ye ile başlayan ek
+    page: 27
+    scope: ek
+    strength: zorunlu
+    rule: "Okutucu 'ye' harfi ile biten bir kelime 'ye' harfi ile başlayan bir ek aldığında, kelime isim ise ek ile birleşmez; fiil eki veya fiilden isim yapan ek ise birleşir."
+    apply: "İsim + ek: iki ye arası ayrı (ZWNJ). Fiil eki veya fiilden isim yapan ek: bitişik yaz."
+    examples:
+      isim_eki: {doğruya: "طوغری‌یە", şimdiye: "شیمدی‌یە", geriyi: "گری‌یی", dayıyı: "دایی‌یی", sucuya: "صوجی‌یە", iyiyi: "ایی‌یی"}
+      fiil_eki: {eriyor: "أرییور", acıyorum: "آجییورم", taşıyacağım: "طاشییاجغم", ekşiyecek: "اكشییەجك", kaşıyacak: "قاشییاجق", eşiyor: "أشییور"}
+      fiilden_isim: {kaşıyan: "قاشییان", taşıyıcı: "طاشییجی", yiyecek: "یییەجك", tanıyan: "طانییان", diyen: "دیین"}
+    note: >
+      Ayrı yazılan isim ekleri: yönelme -ya/-ye, belirtme -yı/-yi ve şahıs ekleri -yım/-yız (ایی‌یم، یازملی‌یز; CEK-EKF, CEK-GRK).
+      Vasıta -(y)la/-(y)le ve ek fiiller -(y)dı, -(y)mış, -(y)sa bu kurala girmez; EE-03'e göre bitişik ve tek ye ile yazılır
+      (صداسیلە، باشیلە، باباسیمش، طوغریسە، اییدم).
+    related: [EE-03, CEK-EKF, CEK-GRK]
+    tags: [ı, i, ی, ek, bağlanma]
+
+  - id: YE-04
+    title: Üç ye yerine iki ye
+    page: 27
+    scope: kök
+    strength: zorunlu
+    rule: "İsim ve fiil köklerinde art arda gelen üç 'ye' harfi yerine iki 'ye' harfi kullanılır."
+    apply: "Yazım ییی üretiyorsa یی yaz. İstisna: yiyecek üç ye ile yazılır (یییەجك)."
+    examples: {kıyı: "قیی", giyim: "كییم", bıyık: "بییق", sıyır: "صییر", deyim: "دییم"}
+    exceptions: {yiyecek: "یییەجك"}
+    note: "iyi kelimesi ایی (eyi) yazıldığından iyice اییجە olur; burada üç ye durumu hiç oluşmaz (sentence_analyses'teki ایییجە yanlışı bununla ilgilidir)."
+    related: [YE-03, YE-05]
+    tags: [ı, i, y, ی]
+
+  - id: YE-05
+    title: Aslı i olan e sesleri
+    page: 27
+    scope: kalıp
+    strength: zorunlu
+    rule: >
+      Bazı kelimelerin ilk hecelerindeki 'e' seslerinin aslı 'i' sesi olduğundan 'ye' okutucusu ile gösterilir.
+      Mesela vücut âzâsı olan ve sadece elif ile yazılan 'el' (ال) kelimesinden, 'diyâr, yabancı' anlamındaki ve
+      ye okutucusu ile yazılan 'el' (ایل) farklıdır. Bazı mahallî şivelerde böyle kelimeler hâlâ (e ile i arası bir sesle) farklı telaffuz edilir.
+    apply: "Bu kelimelerde ilk hecedeki e için ی yaz (HE-01'in istisnası). Liste kurala bağlanamaz."
+    examples: {etmek: "ایتمك", demek: "دیمك", vermek: "ویرمك", yemek: "ییمك", dermek: "دیرمك", ermek: "ایرمك", ertelemek: "ایرتەلەمك", gece: "كیجە", erken: "ایركن", er: "ایر", geç: "كیچ", elti: "ایلتی", "el (yabancı)": "ایل", elçi: "ایلچی", "el âlem": "ایل عالم", "Kocaeli": "قوجە ایلی"}
+    note: >
+      etmek'in çekimi (kitapta yok; Risale gold'undan gözlendi, 2026-11-05; örnekler yalnızca few-shot pool'dan).
+      Önceki not ("etmek'in eklerinde e için ە yazılmaz") fazla genişti ve kaldırıldı.
+      Kök: ünsüzden önce ایت, ünlüden önce اید (etse ایتسە, ettikten ایتدكدن; edildikten ایدیلدكدن).
+      ە yazılmaz: geniş zaman -er ve ondan kurulanlar (ederim ایدرم, ederiz ایدرز, ederek ایدرك); olumsuz geniş zaman
+      (edilmezler ایدیلمزلر); d'den önceki olumsuzluk eki (etmediğinden ایتمدیگندن); -mesi (etmesi ایتمسی, ایتمەسی de doğru).
+      ە yazılır: gelecek zaman (edecektir ایدەجكدر), yeterlik -ebil/-eme (edebilirler ایدەبیلیرلر), istek eki (edesiniz ایدەسڭز),
+      olumsuzluk eki + y'li ek, -miş, -sin ya da m'li ek (etmeyiniz ایتمەییڭز, ettirmeyip ایتدیرمەیوب).
+      Öteki ekler kalıba uyar: -ip وب, -iyor ییور (ediliyordu ایدیلییوردی), edilgen یل. rules_prompt.md: ET-TABLO.
+    related: [HE-01]
+    tags: [e, i, ی, istisna]
+
+# ---------------------------------------------------------------------
+# KEF ÇEŞİTLERİ (s.28–30)
+# ---------------------------------------------------------------------
+  - id: KEF-00
+    title: Kef harfinin dört çeşidi
+    page: 28
+    scope: kök
+    strength: zorunlu
+    rule: "Kâf-ı Arabî (ك, k), kâf-ı Fârisî (گ, g), kâf-ı yâyî/vâvî (ğ, y, v okunan kef) ve kâf-ı nûnî / nazal nun (ڭ)."
+    apply: "Ayrıntılar KEF-01 … KEF-04f'de."
+    related: [KEF-01, KEF-02, KEF-03, KEF-04]
+    tags: [kef, ك, گ, ڭ]
+
+  - id: KEF-01
+    title: Kâf-ı Arabî
+    page: 28
+    scope: kök
+    strength: zorunlu
+    rule: "Türkçe, Arapça ve Farsça kelimelerdeki 'k' sesidir."
+    apply: "İnce k -> ك (kalın k -> ق, KI-01)."
+    examples:
+      turkce: {kömür: "كومور", elek: "الك", kedi: "كدی", eski: "اسكی", keski: "كسكی"}
+      arapca: {idrak: "ادراك", ikram: "اكرام", teşkil: "تشكیل", kitap: "كتاب", tefekkür: "تفكر", zikir: "ذكر"}
+      farsca: {kelepçe: "كلپچە", köşe: "كوشە", keşkül: "كشكول", keman: "كمان", kepçe: "كپچە", kervan: "كروان"}
+    tags: [k, ك, kef]
+
+  - id: KEF-02
+    title: Kâf-ı Fârisî
+    page: 28
+    scope: kök
+    strength: zorunlu
+    rule: "Türkçe ve Farsça kelimelerdeki 'g' sesidir; Arapça kelimelerde kullanılmaz. Kâf-ı Fârisî'nin Farsçada normal olarak kullanılan çift keşidesi, Osmanlıcada daha ziyade tek keşide ile yazılır."
+    apply: "İnce g -> گ. Matbu metinlerde çoğunlukla ك ile (tek keşide) görülür; hedef derlemin tercihine uy. Arapça kelimeye گ yazma."
+    examples:
+      turkce: {gelin: "گلین", gemi: "گمی", güzel: "گوزل", güneş: "گونش", göz: "گوز", gölge: "گولگە", güç: "گوچ"}
+      farsca: {güllaç: "گلاج", güya: "گویا", gül: "گل", günah: "گناه", güfte: "گفتە", girdap: "گرداب", genç: "گنج"}
+    tags: [g, گ, ك, kef]
+
+  - id: KEF-03
+    title: Kâf-ı yâyî (vâvî)
+    page: 28
+    scope: kök
+    strength: zorunlu
+    rule: >
+      Üç ayrı sesle (ğ, y, v) okunabilen ve Türkçeye has olan bu harf bir kelimenin ilk harfi olarak gelmez.
+      'Y' ve 'v' sesiyle okunduğu misaller çok az olup hemen hepsi aşağıdakilerden ibarettir.
+    apply: "İnce ğ -> گ/ك (kelime başında hiçbir zaman). y veya v okunan kef yalnızca listedeki kelimelerde; başka y/v'ye uygulama."
+    examples:
+      ğ: {güğüm: "گوگوم", yiğit: "ییگیت", eğlence: "اگلنجە", eğri: "اگری", değirmen: "دگرمن", göğüs: "گوگس"}
+      y: {teyel: "تگل", büyü: "بوگو", beylerbeyi: "بگلربگی", bey: "بگ", eyer: "أگر", ağabey: "آغابگ", tüy: "توگ", heybe: "هگبە", leylek: "لگلك", seyrek: "سگرك", çiy: "چیگ", seymen: "سگمن"}
+      v: {övmek: "اوگمك", güveç: "گوگج", sivilce: "سیگیلجە", gövde: "گوگدە", güverte: "گوگرتە", güvercin: "گوگرجین", üvey: "اوگی", güve: "گوگە", güvey: "گوگی", düve: "دوگە", düven: "دوگن", dövmek: "دوگمك", döveç: "دوگج", büve: "بوگە", söve: "سوگە", çöven: "چوگن", güvez: "گوگز", güven: "گوگن"}
+    note: "Kitap bu harfi özel bir işaretle gösterir; Unicode'da ayrı karşılığı yok, گ veya ك ile yazılır."
+    tags: [ğ, y, v, گ, ك, kef]
+
+  - id: KEF-04
+    title: Kâf-ı nûnî (nazal nun)
+    page: 29
+    scope: kök
+    strength: zorunlu
+    rule: "Türkçeye mahsus olup bu cihetle kâf-ı Türkî de denilen, telaffuzu genizden gelen 'n' sesidir. Bugün Anadolu'nun çok yerlerinde hâlâ aslına uygun olarak telaffuz edilir."
+    apply: "Aşağıdaki eklerde (KEF-04a–d) ve bilinen kelimelerde (KEF-04e) n -> ڭ."
+    related: [KEF-04a, KEF-04b, KEF-04c, KEF-04d, KEF-04e, KEF-04f]
+    tags: [n, ڭ, nazal]
+
+  - id: KEF-04a
+    title: Nazal nun — 2. tekil şahıs iyelik ve şahıs ekleri
+    page: 29
+    scope: ek
+    strength: zorunlu
+    rule: "İkinci tekil şahıs mülkiyet (iyelik) ve fiil (şahıs) eklerinde kullanılır."
+    apply: "-(ı)n iyelik eki ve -n / -sın şahıs ekindeki n -> ڭ"
+    examples:
+      iyelik: {oğlun: "اوغلڭ", baban: "باباڭ", masan: "ماصاڭ", çayın: "چایڭ", sesin: "سسڭ", soluğun: "صولوغڭ"}
+      sahis: {gördün: "گوردڭ", yazdın: "یازدڭ", ararsın: "آرارسڭ", bilesin: "بیلەسڭ"}
+    tags: [n, ڭ, ek, iyelik, şahıs]
+
+  - id: KEF-04b
+    title: Nazal nun — 2. çoğul şahıs ekleri
+    page: 29
+    scope: ek
+    strength: zorunlu
+    rule: "İkinci çoğul şahıs mülkiyet ve fiil eklerinde kullanılır. Fiillere getirilen, ta'zîm veya kibarlık ifade eden eklerde 'ye' okutucusu kullanılırken, isimlere getirilen aynı yazımlı mülkiyet eklerinde okutucu kullanılmaz."
+    apply: "İsim + -(ı)nız (iyelik) -> ڭز (ye yok). Fiil + -(ı)nız (emir/kibarlık) -> یڭز. Şahıs eki -sınız -> سڭز."
+    examples:
+      iyelik: {"(sizin) yatınız": "یاتڭز", "(sizin) saçınız": "صاچڭز", "(sizin) kaçınız": "قاچڭز", "(sizin) kuşunuz": "قوشڭز", "(sizin) atınız": "آتڭز", "(sizin) yayınız": "یایڭز"}
+      fiil: {"yatınız!": "یاتیڭز", "saçınız!": "صاچیڭز", "kaçınız!": "قاچیڭز", "koşunuz!": "قوشیڭز", "atınız!": "آتیڭز", "yayınız!": "یاییڭز"}
+      sahis: {geliyorsunuz: "گلیورسڭز", yapacaksınız: "یاپاجقسڭز", koşmazsınız: "قوشمازسڭز", alasınız: "آلاسڭز", bakabilirsiniz: "باقابیلیرسڭز"}
+    tags: [n, ڭ, ek, iyelik, şahıs, ی]
+
+  - id: KEF-04c
+    title: Nazal nun — tamlayan (ilgi) eki
+    page: 29
+    scope: ek
+    strength: zorunlu
+    rule: "Herhangi bir tamlamanın tamlayan eklerinde kullanılır."
+    apply: "-(n)ın / -(n)in / -(n)un / -(n)ün ilgi ekindeki son n -> ڭ"
+    examples: {"işin sonu": "ایشڭ صوڭی", "gözümün nuru": "گوزیمڭ نوری", "başımın tacı": "باشمڭ تاجی", "yolun başı": "یولڭ باشی", "evin içi": "أوڭ ایچی", "ağacın başı": "آغاجڭ باشی", "sıranın başı": "صیرەنڭ باشی", "arının balı": "آرینڭ بالی", "gecenin yarısı": "كیجەنڭ یاریسی", "onun oğlu": "اونڭ اوغلی", "kapının kolu": "قاپینڭ قولی"}
+    tags: [n, ڭ, ek, tamlama, ilgi hâli]
+
+  - id: KEF-04d
+    title: Nazal nun — iyelik + tamlayan eki
+    page: 29
+    scope: ek
+    strength: zorunlu
+    rule: "Tamlayan eki ikinci tekil şahıs iyelik eki ile beraber kullanıldığında her iki 'n' sesi de nazal nun ile yazılır. Bunlardan birincisi ikinci tekil şahıs iyelik eki, ikincisi tamlayan ekidir."
+    apply: "-ının / -inin (senin X'inin) -> ڭڭ"
+    examples: {"(senin) sesinin güzelliği": "سسڭڭ گوزللگی", "(senin) geminin yükü": "گمیڭڭ یوكی", "(senin) kardeşinin çocuğu": "قرداشڭڭ چوجوغی", "(senin) evinin yolu": "أویڭڭ یولی", "(senin) kapının rengi": "قاپیڭڭ رنگی"}
+    tags: [n, ڭ, ek, iyelik, tamlama]
+
+  - id: KEF-04e
+    title: Nazal nun ile yazılan Türkçe kelimeler
+    page: 30
+    scope: kalıp
+    strength: zorunlu
+    rule: "Bazı Türkçe kelimelerde nazal nun kullanılır (fiiller, isimler, zamirler)."
+    apply: "Bu kelimelerde n -> ڭ. Liste kurala bağlanamaz."
+    examples:
+      fiil: {anlamak: "آڭلامق", dinlemek: "دیڭلەمك", inlemek: "ایڭلەمك", benzemek: "بڭزەمك", bunalmak: "بوڭالمق", anmak: "آڭمق", yenmek: "یڭمك", önlemek: "اوڭلەمك", önermek: "اوڭرمك", denemek: "دڭەمك", sünmek: "سوڭمك", sinirlenmek: "سیڭیرلنمك", sinmek: "سیڭمك", sindirmek: "سیڭدیرمك", denetlemek: "دڭتلەمك", yansımak: "یاڭسیمق", yanılmak: "یاڭیلمق", onarmak: "اوڭارمق", yanmak: "یاڭمق", donmak: "طوڭمق", yanaşmak: "یاڭاشمق", bunamak: "بوڭامق", kanırtmak: "قاڭیرتمق", anırmak: "آڭیرمق", yöneltmek: "یوڭلتمك", onmak: "اوڭمق", ansırmak: "آڭصیرمق"}
+      isim: {en: "اڭ", "ben (benek)": "بڭ", bin: "بیڭ", yün: "یوڭ", son: "صوڭ", önce: "اوڭجە", sonra: "صوڭرە", deniz: "دڭز", yalnız: "یالڭز", anıt: "آڭیت", ön: "اوڭ", ense: "اڭسە", çene: "چڭە", yanlış: "یاڭلیش", gönül: "گوڭل", anı: "آڭی", sinsi: "سیڭسی", sinir: "سیڭیر", pınar: "پیڭار", çan: "چاڭ", engin: "اڭگین", anlam: "آڭلام", dünür: "دوڭور", enlem: "اڭلم", yeni: "یڭی", geniş: "گڭیش", sansar: "صاڭسار", densiz: "دڭسز", karanlık: "قاراڭلق", "konşu (komşu)": "قوڭشو", yenik: "یڭیك", dondurma: "طوڭدورمە", geniz: "گڭیز", yanılma: "یاڭیلمە", yanak: "یاڭاق", dingin: "دیڭگین", kanlıca: "قاڭلیجە", bunalım: "بوڭالیم", "inim inim": "ایڭیم ایڭیم", konur: "قوڭور", deney: "دڭی", bunak: "بوڭاق", beniz: "بڭز", tan: "طاڭ", san: "صاڭ", anıl: "آڭیل", andırış: "آڭدیریش", anız: "آڭیز", bön: "بوڭ"}
+      zamir: {bana: "بڭا", sana: "سڭا", ona: "اوڭا", buna: "بوڭا", şuna: "شوڭا"}
+    tags: [n, ڭ, nazal, kalıp]
+
+  - id: KEF-04f
+    title: Nazal nunlu kelimelerin bugünkü yazımı
+    page: 30
+    scope: kalıp
+    strength: isteğe bağlı
+    rule: "Esas itibarıyla bu sesle kullanıldıkları dönemde nazal nun ile yazılan bazı özel Türkçe kelimeler günümüz imlâsında farklılık göstermektedir. Eski hâli ile yazılsa da imlâ cihetiyle yanlış olmaz."
+    apply: "Eski (ڭ) ve yeni (ن/م) yazım ikisi de kabul edilir."
+    examples: {bana: "باڭا / بانا", yanında: "یاڭندە / یانندە", komşu: "قوڭشو / قومشو"}
+    tags: [n, ڭ, isteğe bağlı]
+
+# ---------------------------------------------------------------------
+# SAD ve TI (s.31–33)
+# ---------------------------------------------------------------------
+  - id: SAD-01
+    title: Sad — kalın s
+    page: 31
+    scope: kök
+    strength: zorunlu
+    rule: "Türkçe kelimelerde kalın 's' sesinin karşılığı olarak kullanılır; kalın sesli kelimelerin her hecesinde kullanılır."
+    apply: "Kalın sesli Türkçe kelimede s -> ص (hangi hecede olursa olsun), SAD-03 ve ST-03 kısıtlarıyla."
+    examples: {sarı: "صاری", sap: "صاپ", sakal: "صاقال", sarma: "صارمە", sarık: "صاریق", sıkı: "صیقی", sırt: "صیرت", soru: "صورو", suç: "صوچ", sonra: "صوڭرە"}
+    related: [SAD-02, SAD-03, ST-01, ST-02, ST-03]
+    tags: [s, ص, kalın]
+
+  - id: SAD-02
+    title: Sad — sâkin s
+    page: 31
+    scope: kök
+    strength: zorunlu
+    rule: "'Sad' harfi, 's' sesinin sâkin yani bir önceki harfe tutturularak okunduğu hecelerde de kullanılır."
+    apply: "Kalın kelimede hece sonundaki (sâkin) s de ص olur."
+    examples: {kas: "قاص", askı: "آصقی", basma: "باصمە", asma: "آصمە", kasnak: "قاصناق", baskın: "باصقین", "boy pos": "بوی پوص", ısmarlama: "ایصمارلامە", kıskaç: "قیصقاچ", ıssız: "ایصسز", ıslak: "ایصلاق"}
+    tags: [s, ص, sâkin]
+
+  - id: SAD-03
+    title: Aynı kelimede ikinci kalın s
+    page: 31
+    scope: kök
+    strength: zorunlu
+    rule: "Aynı kelimedeki ikinci kalın 's' sesleri için 'sin' harfi kullanılır. İstisna: sad harfinin mükerrer kullanıldığı kelimeler de vardır."
+    apply: "İlk kalın s -> ص, ondan sonraki kalın s'ler -> س."
+    examples: {sarımsak: "صارمساق", saksı: "صاقسی", saksağan: "صاقساغان", sası: "صاسی", sıska: "صیسقە", susam: "صوسام"}
+    exceptions: {sus: "صوص", sars: "صارص"}
+    tags: [s, ص, س]
+
+  - id: TI-01
+    title: Tı — kalın t
+    page: 31
+    scope: kök
+    strength: genellikle
+    rule: "Tı harfi Türkçe kelimelerde kalın 't' ve 'd' seslerinin karşılığı olarak kullanılır. Kalın 't' sesi karşılığı olarak: kalın sesli kelimelerde ve genellikle ilk hecelerde kullanılır."
+    apply: "Kalın sesli kelimede ilk hecedeki t -> ط. Sonraki hecelerde genellikle ت, ancak örneklerde ünsüzden sonraki t de ط (çanta, palto, yumurta). TI-04 ve ST-03 kısıtlarını uygula."
+    examples: {tay: "طای", tapu: "طاپو", top: "طوپ", tabur: "طابور", talaş: "طالاش", çanta: "چانطە", palto: "پالطو", tırnak: "طیرناق", toprak: "طوپراق", tuğla: "طوغلە", yumurta: "یومورطە", fotoğraf: "فوطوغراف"}
+    related: [TI-02, TI-03, TI-04, ST-03]
+    tags: [t, ط, kalın]
+
+  - id: TI-02
+    title: Tı — şehir isimleri
+    page: 32
+    scope: kalıp
+    strength: zorunlu
+    rule: "Bazı şehir isimlerinde kalın 't' sesi bulunduğunda 'tı' harfi kullanılır."
+    apply: "Bu şehir isimlerinde t -> ط."
+    examples: {Kastamonu: "قسطمونی", Isparta: "اسپارطە", Hatay: "خطای", Antalya: "آنطالیە", Bartın: "بارطن", Batman: "بطمان"}
+    tags: [t, ط, özel isim, şehir]
+
+  - id: TI-03
+    title: Tı — ince heceli yabancı kelimeler
+    page: 32
+    scope: kök
+    strength: genellikle
+    rule: "İçinde ince sesli hece bulunan yabancı kelimelerde kalın 't' sesi varsa, hecenin kalın olduğunu belirtmek amacıyla 'tı' harfi kullanılır."
+    apply: "Hem kalın hem ince sesli yabancı kelimede kalın hecedeki t -> ط. (ST-02 ile çelişebilir; bkz. not.)"
+    examples: {sigorta: "سیغورطە", iskonto: "ایسقونطو", Aristo: "آریسطو", imparator: "ایمپاراطور"}
+    note: "Kitapta ST-02 aynı tür kelimelerde (patates, triko, asansör) sad/tı kullanılmadığını söyler. Örneklerde ط alan t'lerin çoğu ünsüzden sonra (r-t, n-t, s-t) geliyor; bu bir gözlemdir, kitapta kural olarak yok."
+    related: [ST-02]
+    tags: [t, ط, batı, yabancı]
+
+  - id: TI-04
+    title: Tı sâkin hecede kullanılmaz
+    page: 32
+    scope: kök
+    strength: zorunlu
+    rule: "'Tı' harfi sâkin hecelerde kullanılmaz. Bu durumda 'te' harfi tercih edilir."
+    apply: "Hece sonundaki (sâkin) kalın t -> ت."
+    examples: {Mart: "مارت", çatlak: "چاتلاق", apartman: "آپارتمان", otlak: "اوتلاق", atkı: "آتقی", kart: "قارت", patlak: "پاتلاق", tartı: "طارتی", tutkun: "طوتقون", tutam: "طوتام", tatlı: "طاتلی", tutkal: "طوتقال", tutsak: "طوتساق"}
+    exceptions: {not: "نوط", atlas: "آطلاس", bulut: "بولوط", Ahlat: "آخلاط", patlıcan: "پاطلیجان"}
+    tags: [t, ت, ط, sâkin]
+
+  - id: TI-05
+    title: Tı — kalın d
+    page: 32
+    scope: kök
+    strength: genellikle
+    rule: "Kalın 'd' sesi karşılığı olarak: kalın sesli ve genellikle içerisinde 'o' veya 'a' sesi bulunan kelimelerin ilk hecelerinde kullanılır."
+    apply: "Kalın sesli, içinde o veya a bulunan kelimede ilk hecedeki d -> ط. Diğer d'ler -> د."
+    examples: {dalgıç: "طالغیچ", dalgın: "طالغین", dargın: "طارغین", damar: "طامار", doğu: "طوغو", dağ: "طاغ", dokunaklı: "طوقوناقلی", dolgun: "طولغون", durak: "طوراق", durgun: "طورغون", oda: "اوطە", ada: "آطە"}
+    note: "oda, ada (d ikinci hecede) ve durgun (o/a yok) kitabın kendi örnekleridir; kural 'genellikle' diye ifade edilmiştir."
+    related: [TI-06, ST-03]
+    tags: [d, ط, kalın]
+
+  - id: TI-06
+    title: Aynı kelimede ikinci kalın d
+    page: 32
+    scope: kök
+    strength: zorunlu
+    rule: "Aynı kelimedeki ikinci kalın 'd' sesleri için 'dal' harfi kullanılır."
+    apply: "İlk kalın d -> ط ise sonrakiler -> د."
+    examples: {dudak: "طوداق"}
+    tags: [d, د]
+
+  - id: ST-01
+    title: Eklerde sad ve tı yok
+    page: 33
+    scope: ek
+    strength: zorunlu
+    rule: "Kalın sesli dahi olsa hiçbir isim veya fiil ekinde 'sad' ve 'tı' harfleri kullanılmaz."
+    apply: "Ekteki s -> س, ekteki t/d -> ت/د (kalın kelimede bile)."
+    examples:
+      kalin_s: {sarısı: "صاریسی", kalsın: "قالسون", "yapar mısın": "یاپارمیسڭ", başsız: "باشسز", "su borusu": "صو بوروسی", alsın: "آلسین"}
+      kalin_t: {açtı: "آچدی", baktığı: "باقدیغی", uçtuğu: "اوچدیغی", koştur: "قوشدیر"}
+    note: "Örneklerde ekteki t sesinin د ile yazıldığı görülüyor (آچدی، باقدیغی). Ek bölümünde netleşecek."
+    tags: [s, t, d, س, ت, د, ek]
+
+  - id: ST-02
+    title: İnce sesli / yumuşak harfli kelimelerde sad ve tı yok
+    page: 33
+    scope: kök
+    strength: genellikle
+    rule: "İçinde ince sesli, yumuşak telaffuzlu bir harf bulunan kelimelerde de bu iki harf kullanılmaz."
+    apply: "Kelimede ince sesli bir hece veya yumuşak (ince) okunan bir ünsüz (santral, sardalya'daki l gibi) varsa s -> س, t -> ت."
+    examples:
+      ince_sesli: {patates: "پاتاتس", triko: "تریقو", asansör: "آسانسور"}
+      yumusak: {santral: "سانترال", sardalya: "ساردالیە"}
+    related: [TI-03]
+    tags: [s, t, س, ت, batı]
+
+  - id: ST-03
+    title: Aynı kelimede kalın s ve t birlikte
+    page: 33
+    scope: kök
+    strength: zorunlu
+    rule: "İçinde kalın 's' ve 't' seslerini beraber bulunduran bir kelimede ilk harf telaffuzu yeteri kadar kalınlaştırdığından, ikinci harf için ince karşılığı olan 'sin', 'te' veya 'dal' harfi kullanılır."
+    apply: "Kalın s, t, d'den kelimede ilk gelen ص veya ط alır; sonrakiler س, ت veya د ile yazılır."
+    examples:
+      ince_t: {sataşmak: "صاتاشمق", satış: "صاتیش", sıtma: "صیتمە", yastık: "یاصدیق", sırt: "صیرت"}
+      ince_s: {tas: "طاس", taslak: "طاسلاق", doksan: "طقسان", tosbağa: "طوسباغە", tasma: "طاسمە"}
+    note: "yastık örneğinde ikinci harf (t) dal ile yazılmıştır."
+    related: [SAD-03, TI-06]
+    tags: [s, t, d, ص, ط, س, ت, د]
+
+# ---------------------------------------------------------------------
+# İMLÂSI KLİŞELEŞMİŞ KELİMELER (s.33–34)
+# ---------------------------------------------------------------------
+  - id: KLS-01
+    title: Sayı isimleri
+    page: 33
+    scope: kalıp
+    strength: zorunlu
+    rule: "Bazı kelimelerin telaffuzunda okutucu bulunmasına rağmen bu okutucular yazılmamıştır; bunlar imlâsı klişeleşmiş kelimelerdir."
+    apply: "Aşağıdaki yazımları aynen kullan."
+    examples: {bir: "بر", dört: "درت", sekiz: "سكز", dokuz: "طقوز", yirmi: "یگرمی", kırk: "قرق", seksen: "سكسان", doksan: "طقسان", bin: "بیڭ"}
+    tags: [kalıp, sayı]
+
+  - id: KLS-02
+    title: Muhtelif klişe kelimeler
+    page: 33
+    scope: kalıp
+    strength: zorunlu
+    rule: "İmlâsı klişeleşmiş muhtelif kelimeler."
+    apply: "Aşağıdaki yazımları aynen kullan."
+    examples: {biz: "بز", siz: "سز", bura: "بورا", şura: "شورا", ora: "اورا", gibi: "كبی", daha: "داها", üzre: "اوزرە", artık: "آرتق", dahi: "دخی", ancak: "آنجق", kardeş: "قرداش", nasıl: "ناصل", niçin: "نیچون", nere: "نرە", hangi: "هانكی", değil: "دگل", "neden (sebep)": "ندن", için: "ایچون", altın: "آلتون", kapı: "قپو", kaptan: "قپودان", ara: "آرا"}
+    tags: [kalıp]
+
+  - id: KLS-03
+    title: Ay isimleri
+    page: 34
+    scope: kalıp
+    strength: zorunlu
+    rule: "Hicrî, Rumî ve Milâdî ay isimleri."
+    apply: "Aşağıdaki yazımları aynen kullan."
+    examples:
+      hicri: {Muharrem: "محرم", Safer: "صفر", Rebiülevvel: "ربیع الاول", Rebiülahir: "ربیع الآخر", Cemaziyelevvel: "جمادی الاول", Cemaziyelahir: "جمادی الآخر", Recep: "رجب", Şaban: "شعبان", Ramazan: "رمضان", Şevval: "شوال", Zilkade: "ذی القعدە", Zilhicce: "ذی الحجە"}
+      rumi: {Mart: "مارت", Nisan: "نیسان", Mayıs: "مایس", Haziran: "حزیران", Temmuz: "تموز", Ağustos: "آغستوس", Eylül: "ایلول", "Teşrin-i Evvel": "تشرین اول", "Teşrin-i Sânî": "تشرین ثانی", "Kânun-ı Evvel": "كانون اول", "Kânun-ı Sânî": "كانون ثانی", Şubat: "شباط"}
+      miladi: {Ocak: "اوجاق", Şubat: "شباط", Mart: "مارت", Nisan: "نیسان", Mayıs: "مایس", Haziran: "حزیران", Temmuz: "تموز", Ağustos: "آغستوس", Eylül: "ایلول", Ekim: "اكیم", Kasım: "قاسم", Aralık: "آرالق"}
+    tags: [kalıp, ay]
+
+  - id: KLS-04
+    title: Gün isimleri
+    page: 34
+    scope: kalıp
+    strength: zorunlu
+    rule: "Gün isimleri."
+    apply: "Aşağıdaki yazımları aynen kullan."
+    examples: {Pazartesi: "بازار ایرتەسی", Salı: "صالی", Çarşamba: "چهارشنبە", Perşembe: "پنجشنبە", Cuma: "جمعە", Cumartesi: "جمعە ایرتەسی", Pazar: "بازار"}
+    tags: [kalıp, gün]
+
+# =====================================================================
+# KÖK VE EK BİRLEŞİMİ (s.36–37)
+# =====================================================================
+  - id: KE-00
+    title: Kök ve ek birleşiminin genel ilkesi
+    page: 36
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Osmanlıcada kelime köklerinin yazım şekli muhafaza edilirken ekler ağırlıklı olarak klişe şekilleriyle yazılır.
+      Türkçeye has bazı ses olaylarından dolayı kök sonundaki harflerde ve eklerin ek almaya devam ettiği durumlarda değişiklikler olur.
+    apply: "Önce kökü yalın hâlindeki gibi yaz, sonra ekin kalıp yazımını ekle. İstisnalar KE-*, EE-* kurallarındadır."
+    related: [TRO-01, TRO-02, KE-01, KE-04]
+    tags: [kök, ek]
+
+  - id: KE-01
+    title: İsim kökü ek alınca bozulmaz
+    page: 36
+    scope: ek
+    strength: zorunlu
+    rule: "İsim kökleri ek alımında bozulmazlar. Kapalı hece ile biten bazı isimler ek almaya devam ettiğinde son hecesi açık heceye dönüşse de, yazarken kelimenin yalın hâli bozulmaz ve herhangi bir okutucu almaz."
+    apply: "Kökün yalın yazımını aynen koru; ek yüzünden açık heceye dönen kök hecesine okutucu ekleme."
+    examples: {temel: "تمل", temele: "تملە"}
+    related: [HE-01]
+    tags: [kök, ek, isim, okutucu]
+
+  - id: KE-02
+    title: Ünsüz yumuşaması (p ç t k)
+    page: 36
+    scope: ek
+    strength: zorunlu
+    rule: "Sonu p, ç, t, k sesleri ile biten isim köklerine ünlü ile başlayan bir ek ilâve edildiğinde bu ünsüzler b, c, d, ğ seslerine dönüşür."
+    apply: "Kök sonundaki ك ünlüyle başlayan ek alınca kâf-ı yâyî (گ) olur; ق ise غ olur; چ ise ج olur."
+    note: >
+      Yalnız Türkçe kelimeler için (Ahmet, 2026-11-06). Arapça ve Farsça kelimelerin harfleri ek alınca değişmez; Latin yazıda ğ görünse de
+      ق, غ olmaz (münâfık منافق -> münâfığı منافقی; ahlâkı اخلاقی). Arapça kelimede ك yerine گ yazılması g/k farkıdır (variant seviyesinde eşit).
+    examples: {destek: "دستك", desteği: "دستگی", ağaç: "آغاچ", "ağacın (dalı)": "آغاجڭ", sarık: "صاریق", sarığı: "صاریغی"}
+    related: [EE-05, KEF-03]
+    tags: [kök, ek, k, ç, ğ, ك, گ, ق, غ, yumuşama]
+
+  - id: KE-03
+    title: Ünlü düşmesi
+    page: 36
+    scope: ek
+    strength: zorunlu
+    rule: "İki heceli olan ve ikinci hecesinde ı, i, u, ü sesleri bulunan kimi sözcüklerin Osmanlıca yazımında ünlü ile başlayan bir ek geldiğinde, sözcüğün ikinci hecesindeki sesliler düşer. Dolayısıyla kelime kökünde değişime sebep olur."
+    apply: "Telaffuzda düşen ünlünün okutucusunu (ی/و) da yazma."
+    examples: {burun: "بورون", burnu: "بورنی", ağız: "آغیز", ağzı: "آغزی"}
+    tags: [kök, ek, ünlü düşmesi, ı, i, u, ü]
+
+  - id: KE-04
+    title: Fiil kökü ek alınca bozulmaz
+    page: 36
+    scope: ek
+    strength: zorunlu
+    rule: "Fiil kökleri de ek alımında bozulmazlar. Sonu e, a sesi ile biten fiiller şimdiki zaman eki aldığında fiil kökü muhafaza edilir. Bütün fiil ekleri, fiil kökünün (aynı zamanda 2. tekil şahıs emir kipi) üzerine getirilir."
+    apply: "Fiil kökünü (emir 2. tekil) aynen yaz, eki arkasına ekle. Telaffuzda daralan ünlü (ağlıyor, bekliyor) yazıda kökteki gibi kalır."
+    examples: {ağla: "آغلا", ağlıyor: "آغلایور", bekle: "بكلە", bekliyor: "بكلەیور"}
+    exceptions: "KE-05, KE-06, EE-04"
+    related: [EK-SIM, EK-EMR]
+    tags: [kök, ek, fiil, şimdiki zaman]
+
+  - id: KE-05
+    title: E ile biten fiil + geniş zaman
+    page: [36, 44]
+    scope: ek
+    strength: genellikle
+    rule: >
+      Sonu e sesi ile biten fiillere geniş zaman eki getirildiğinde kelime kökü değişime uğrar ve sondaki he okutucusu düşer.
+      Bu okutucunun terki (yanlış okumaya sebep olmadıkça) daha uygundur; "fiil kökünün bozulmaması" kaidesinin bir istisnasıdır.
+    apply: "e ile biten fiil kökü + geniş zaman -r: kökün sonundaki ە yazılmaz (دیڭلە -> دیڭلر)."
+    examples: {dinle: "دیڭلە", dinler: "دیڭلر", iste: "ایستە", ister: "ایستر", işler: "ایشلر", bekler: "بكلر", söyler: "سویلر"}
+    related: [KE-04, EK-GEN]
+    tags: [e, ە, fiil, geniş zaman, istisna]
+
+  - id: KE-06
+    title: E ile biten fiil + fiilden fiil eki
+    page: [36, 50]
+    scope: ek
+    strength: zorunlu
+    rule: "Sonu e sesi ile biten fiil köklerine fiilden fiil yapan bir ek getirildiğinde hece kapalı heceye dönüşürse he okutucusu düşer. Bu hâl artık kök hâline geldiğinden sonraki eklerde muhafaza edilir."
+    apply: "bekle + t -> بكلت (ە düşer). Yeni kök بكلت olur; sonraki ekler onun üzerine gelir."
+    examples: {bekle: "بكلە", beklet: "بكلت", bekletilmek: "بكلتیلمك", izle: "ایزلە", izlet: "ایزلت", söyle: "سویلە", söylet: "سویلت"}
+    related: [EK-FF-T]
+    tags: [e, ە, fiil, fiilden fiil]
+
+  - id: KE-07
+    title: Yardımcı (kaynaştırma) ünsüzler
+    page: 37
+    scope: ek
+    strength: zorunlu
+    rule: "Ünlü ile biten bir kelimeye ünlü ile başlayan bir ek geldiğinde araya y, s, n yardımcı ünsüzlerinden biri girer. Osmanlıcada karşılıkları ی، س، ن harfleridir."
+    apply: "Kaynaştırma ünsüzünü harfle yaz: y -> ی, s -> س, n -> ن."
+    examples: {araba: "آرابە", arabayı: "آرابەیی", arabası: "آرابەسی", "sıranın (başı)": "صیرەنڭ"}
+    related: [YE-03]
+    tags: [ek, y, s, n, kaynaştırma]
+
+  - id: KE-08
+    title: Bağlayıcı ünlüler
+    page: 37
+    scope: ek
+    strength: zorunlu
+    rule: "Bazı istisnalar hariç ünsüz ile biten bir kelimeden sonra ünsüz ile başlayan bir ek geldiğinde araya ı, i, u, ü bağlayıcı ünlüsü girer. Osmanlıcada bunların karşılığı olan ی، و okutucuları ek ile beraber kullanılır."
+    apply: "Bağlayıcı ünlüyü ekin parçası olarak yaz: al + ır -> آلیر, bul + uyor -> بولویور."
+    note: >
+      Kalıp eklerde (geniş zaman -ır/-ur, şimdiki zaman -(ı)yor) bağlayıcı ünlü her zaman yazılır. Öteki eklerde ek ünlüsünün
+      okutucusu EE-02'ye göre belirlenir (kapalı hecede ve bağlanan harften sonra yazılmaz).
+    related: [EK-GEN, EK-SIM, EE-02]
+    examples: {al: "آل", alır: "آلیر", bul: "بول", buluyor: "بولویور"}
+    tags: [ek, ı, i, u, ü, ی, و, bağlayıcı ünlü]
+
+# =====================================================================
+# EKLERİN EKLERLE BİRLEŞİMİ (s.37, 40–41)
+# =====================================================================
+  - id: EE-01
+    title: İyelik -ı/-sı'nın ye'si hâl ekinden önce düşer
+    page: [37, 41]
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Tamlama ve mülkiyet bildiren -ı, -i, -sı, -si eklerindeki okutucu ye, kelime bu eki takiben bir hâl eki alırsa düşer.
+      Fakat bildirme eki (در) hâl eki olmadığından bu ek alındığında ye düşmez.
+    apply: "3. tekil iyelik (ی / سی) + hâl eki (نی، نە، ندە، ندن، نڭ): iyelik ye'sini yazma. + در (bildirme): ye kalır."
+    examples:
+      hal_eki: {arabası: "آرابەسی", arabasını: "آرابەسنی", başı: "باشی", başında: "باشندە", oğlu: "اوغلی", oğlunu: "اوغلنی", arısı: "آریسی", arısından: "آریسندن", gölgesi: "گولگەسی", gölgesine: "گولگەسنە"}
+      bildirme: {arabasıdır: "آرابەسیدر"}
+    exceptions: "Ye bir munfasıla harften sonra ve açık hecede kalıyorsa yazılır (EE-02): tuzu طوزی -> tuzunu طوزینی, evi أوی -> evini أوینی."
+    related: [EE-02, EK-IY3]
+    tags: [ek, ی, iyelik, hâl eki, bildirme]
+
+  - id: EE-02
+    title: Munfasıla harften sonraki ek hecesi
+    page: [37, 40]
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Kelime kökleri ek aldığında aslî yapısı bozulmaz. Fakat son harfi kendinden sonrakilere birleşmeyen harflerden (ا د ذ ر ز ژ و) biri ise
+      son harfin içinde bulunduğu heceye bakılır: açık hece ise okutucu harf kullanılır, kapalı hece ise kullanılmaz.
+      Eklerde de kendinden sonraki harflere birleşmeyen harflerin içinde bulunduğu hece açık hece ise okutucu ye alır, kapalı hece ise almaz.
+    apply: >
+      Munfasıla bir harften (ا د ذ ر ز ژ و) sonra gelen ek ünlüsü (ı i u ü): hece açıksa ی yaz, kapalıysa yazma.
+      göz-ün (kapalı) -> گوزڭ ; gö-zü-nün (zü açık) -> گوزینڭ ; yaz-dık (kapalı) -> یازدق ; yaz-dı-ğı (dı açık) -> یازدیغی.
+    examples: {gözün: "گوزڭ", "gözünün (onun)": "گوزینڭ", "sözünün (senin)": "سوزیڭڭ", gözünü: "گوزیڭی", evimi: "أویمی", sözümün: "سوزیمڭ", birimiz: "بریمز", derimiz: "دریمز", yıldızınız: "ییلدیزیڭز", sözünüz: "سوزیڭز", yazdık: "یازدق", yazdığı: "یازدیغی", ağladı: "آغلادی", öksürdünüz: "أوكسوردیڭز"}
+    note: "Birleşen (bağlanan) bir harften sonra mülkiyet ekinin okutucusu yazılmaz — kitap bunu s.71'de açıkça kural olarak verir (TMK-17: یانڭز). Munfasıla harften sonra açık hecede yazılır."
+    procedure: >
+      Ekli kelimeyi hecele (iki ünlü arasındaki ünsüz sonraki heceye geçer). Kökten sonraki her ek ünlüsü (ı i u ü) için sırayla:
+      (1) kelimenin son harfiyse ی yaz; (2) hece kapalıysa yazma; (3) hece açık ve ünsüzü bağlanan bir harfse yazma;
+      (4) hece açık ve ünsüzü munfasıla (د ذ ر ز ژ و) ise ی yaz. u/ü sesi için de okutucu ی'dir.
+    procedure_examples:
+      kapali: {evlerinden: "أولرندن", yazdık: "یازدق", yazdığım: "یازدیغم", yazdıklarından: "یازدقلرندن"}
+      acik_baglanan: {arabasını: "آرابەسنی", gölgesine: "گولگەسنە", kitabına: "كتابنە", yanınız: "یانڭز", ağlamasını: "آغلامەسنی", bilmediğiniz: "بیلمدیگڭز"}
+      acik_munfasila: {yazdığı: "یازدیغی", tuzunu: "طوزینی", adınız: "آدیڭز", güzelliklerini: "گوزللكلرینی", söylediklerini: "سویلەدكلرینی", duyduğunuz: "دویدیغڭز", koştuğunda: "قوشدیغندە"}
+      # 2026-11-06 (el denetimi): munfasıla harften sonra da kapalı hecede ی yazılmaz; modeller burada fazladan ی yazıyordu (fikrinde)
+      kapali_munfasila: {şehîdinden: "شهیدندن", kardeşlerimden: "قرداشلرمدن", hâletlerimde: "حالتلرمدە", kahramanlarından: "قهرمانلرندن", duâlarından: "دعالرندن"}
+      coklu_ek: {anladığınızdan: "آڭلادیغڭزدن"}
+      # 2026-11-05: yan yana karşılaştırma (Arapça/Farsça köklerde de aynı karar); few-shot pool'dan, dev'de yok
+      karsilastirma_baglanan: {himmetini: "همّتنی", hakîkatini: "حقیقتنی", hürmetine: "حرمتنە", cismini: "جسمنی", malını: "مالنی", cevâbını: "جوابنی", harfine: "حرفنە"}
+      karsilastirma_munfasila: {neşrini: "نشرینی", zâhirine: "ظاهرینە", nazîrini: "نظیرینی", affını: "عفوینی", kusûrunu: "قصورینی", efendimiz: "افندیمز"}
+      karsilastirma_ler: {kızlarını: "قیزلرینی", ailelerini: "عائلەلرینی", kuvvetlerine: "قوّتلرینە", ıyâlleriniz: "عیاللریڭز", duâlarından: "دعالرندن", kahramanlarından: "قهرمانلرندن", âyetinde: "آیتندە"}
+    exceptions: >
+      Kök ve yapım ekiyle kurulmuş gövde kendi yazımını korur (bekletilmek بكلتیلمك, sevgilisi سوگیلیسی, sözcülerimiz سوزجیلریمز);
+      edilgen/dönüşlü ekin ünsüzden sonraki ünlüsü her zaman yazılır (EK-FF-NN: edilmek ایدیلمك, yazılmış یازیلمش);
+      kalıp ekler (geniş zaman, -yor, -abil/-ebil, -ıp وب); bildirme eki (آرابەسیدر) ve ek fiiller (EE-03); ayrı yazılan y'li ekler (YE-03).
+    related: [EE-01, EK-DI, KE-08, TMK-17, EK-FF-NN]
+    tags: [ek, ی, munfasıla, açık hece, kapalı hece]
+
+  - id: EE-03
+    title: -ile, -ise, -idi, -imiş bitişik yazılınca
+    page: 37
+    scope: ek
+    strength: zorunlu
+    rule: "Vasıta hâli eki olan -ile ve ek fiiller olan -ise, -idi, -imiş, ye ile biten bir kelimeden sonra bitişik yazılırsa elif ve ye düşer."
+    apply: "ی ile biten kelime + ایلە / ایسە / ایدی / ایمش bitişik yazılırsa: baştaki ای düşer (باباسی ایمش -> باباسیمش)."
+    examples: {"babası imiş": "باباسی ایمش", babasıymış: "باباسیمش"}
+    related: [EK-VAS]
+    tags: [ek, ek fiil, ی, ا, vasıta]
+
+  - id: EE-04
+    title: Olumsuzluk eki üzerine ek gelince
+    page: [37, 46]
+    scope: ek
+    strength: isteğe bağlı
+    rule: "Nehiy (olumsuzluk) yapısı üzerine ek alımı devam ettiğinde elif veya he okutucularının tamamen terk edildiği durumlar da vardır."
+    apply: >
+      ما / مە + ek: ekin ilk sesine bağlıdır. ی ile başlayan ekten önce okutucu her zaman yazılır (-mayan, -mayacak, -mayıp:
+      اینمەیەجكدی, ایتدیرمەیوب); -mış, -sın ve m'li eklerden önce de yazılır (بیتمەمش, اولماسین); d ile başlayan ekten önce
+      genellikle düşer (باقمدی, كورمدیگی; اولمادن da olur). Olumsuz geniş zaman: EK-GEN-NEG.
+    examples: {bakma: "باقما", bakmadı: "باقمدی"}
+    note: "apply 2026-11-05'te Risale gold'una göre daraltıldı (dev+pool: -mayan/-meyen 7/7 okutuculu, -madı/-medi 15/16 okutucusuz). Örnekler few-shot pool'dan."
+    tags: [ek, olumsuzluk, ا, ە]
+
+  - id: EE-05
+    title: K ile biten ek ünlüyle başlayan ek alınca
+    page: [37, 51, 52]
+    scope: ek
+    strength: zorunlu
+    rule: "K sesi (ق، ك) ile biten ekler ünlü ile başlayan bir ek aldığında ق harfi غ, ك harfi kâf-ı yâyî (گ) olarak yazılır."
+    apply: "-acak/-ecek, -dık/-dik, -mak/-mek gibi eklerin sonundaki ق -> غ, ك -> گ (ünlü ile başlayan ekten önce)."
+    examples: {gelecek: "گلەجك", geleceği: "گلەجگی", sormak: "صورمق", sormağa: "صورمغە", yeşermek: "یشرمك", yeşermeğe: "یشرمگە", görmek: "گورمك", görmeği: "گورمگی", sattık: "صاتدق", sattığı: "صاتدیغی", güldük: "گولدك", güldüğü: "گولدیگی", düştük: "دوشدك", düştüğü: "دوشدیگی"}
+    related: [KE-02, KEF-03]
+    tags: [ek, k, ğ, ق, غ, ك, گ, yumuşama]
+
+  - id: YP-01
+    title: İsim + fiil yapan ek
+    page: 37
+    scope: ek
+    strength: zorunlu
+    rule: "İsim üzerine fiil yapan bir ek gelirse kök sonundaki a sesi he ile, fiil yapan ekteki a sesi elif ile yazılır."
+    apply: "İsim kökünün sonu ە kalır (HE-03); fiil yapım ekinin sonundaki a -> ا (ELF-04)."
+    examples: {sıra: "صیرە", sırala: "صیرەلا"}
+    related: [HE-03, ELF-04, EK-IF-LA]
+    tags: [ek, a, ە, ا, yapım]
+
+  - id: YP-02
+    title: Fiil + isim yapan ek
+    page: 37
+    scope: ek
+    strength: zorunlu
+    rule: "Fiil üzerine isim yapan bir ek gelirse fiil kökü sonundaki a sesi elif ile, isim yapan ekteki a sesi he ile yazılır."
+    apply: "Fiil kökünün sonu ا kalır (ELF-04); isim yapım ekinin sonundaki a -> ە (HE-03)."
+    examples: {kına: "قینا", kınama: "قینامە"}
+    related: [HE-03, ELF-04, EK-FI-MA]
+    tags: [ek, a, ە, ا, yapım]
+
+# =====================================================================
+# İSİM ÇEKİM EKLERİ (s.38, 40–43)
+#   form = ekin Osmanlıca kalıp yazımı
+# =====================================================================
+  - id: EK-ILG
+    title: İlgi (tamlayan) hâli -ın, -nın
+    page: 40
+    scope: ek
+    strength: zorunlu
+    form: "ڭ ، نڭ"
+    rule: "İlgi hâli eki nazal nun ile yazılır (KEF-04c). İkinci tekil iyelik ile birlikte -ının/-inin -> ڭڭ (KEF-04d)."
+    apply: "Ünsüzden sonra ڭ, ünlüden sonra نڭ. Ek ünlüsü için EE-02."
+    examples: {gözün: "گوزڭ", sözün: "سوزڭ", mandalın: "ماندالڭ", "ağacın dalı": "آغاجڭ دالی", "işin başı": "ایشڭ باشی", "yolun sonu": "یولڭ صوڭی", "adamın biri": "آدمڭ بری", "gözünün (onun)": "گوزینڭ", elinin: "ألنڭ", mandalının: "ماندالنڭ", "birincinin ödülü": "برنجینڭ اودولی", "dayının arabası": "دایینڭ آرابەسی", "sözünün eri": "سوزیڭڭ أری", "gözünün biri": "گوزیڭڭ بری"}
+    related: [KEF-04c, KEF-04d, EE-02]
+    tags: [ek, isim çekim, hâl, ilgi, ڭ]
+
+  - id: EK-BEL
+    title: Belirtme hâli -ı
+    page: 40
+    scope: ek
+    strength: zorunlu
+    form: "ی"
+    rule: "Belirtme hâli eki ی ile yazılır."
+    apply: "Ünsüzden sonra ی; ünlüden sonra kaynaştırma y ile یی. Okutucu ye ile biten isimden sonra ayrı yazılır (YE-03): قاپی‌یی."
+    examples:
+      unsuz: {ormanı: "اورمانی", bizi: "بزی", seni: "سنی", yolu: "یولی", sonu: "صوڭی", dilimi: "دیلیمی", sarığı: "صاریغی"}
+      unlu: {koruyu: "قورویی", sevgiyi: "سوگی‌یی", konuyu: "قونویی", kapıyı: "قاپی‌یی", odayı: "اوطەیی", kıyıyı: "قیی‌یی", ütüyü: "أوتویی"}
+    related: [YE-03, KE-07]
+    tags: [ek, isim çekim, hâl, belirtme, ی]
+
+  - id: EK-YON
+    title: Yönelme hâli -a, -e
+    page: 40
+    scope: ek
+    strength: zorunlu
+    form: "ە"
+    rule: "Yönelme hâli eki he ile yazılır (HE-03)."
+    apply: "Ünsüzden sonra ە; ünlüden sonra یە (ye ile biten isimde ayrı: شیمدی‌یە)."
+    examples: {eve: "أوە", göze: "گوزە", okula: "اوقولە", başa: "باشە", şimdiye: "شیمدی‌یە", içeriye: "ایچری‌یە", aşçıya: "آشجی‌یە"}
+    related: [HE-03, YE-03]
+    tags: [ek, isim çekim, hâl, yönelme, ە]
+
+  - id: EK-BUL
+    title: Bulunma hâli -da, -ta
+    page: 40
+    scope: ek
+    strength: zorunlu
+    form: "دە"
+    rule: "Bulunma hâli eki دە ile yazılır."
+    apply: "-da/-de/-ta/-te hepsi دە (sertleşmiş -ta da د ile; ST-01)."
+    examples: {"her yerde": "هر یردە", elmada: "المادە", sormada: "صورمەدە", radyoda: "رادیودە", dinlemede: "دیڭلەمەدە", güzelde: "گوزلدە", tutmada: "طوتمەدە", yatmakta: "یاتمقدە", kalkmakta: "قالقمقدە", alışta: "آلیشدە", gezmekte: "گزمكدە", verişte: "ویریشدە", oruçta: "اوروجدە", sağlıkta: "صاغلقدە"}
+    related: [ST-01]
+    tags: [ek, isim çekim, hâl, bulunma, د]
+
+  - id: EK-AYR
+    title: Ayrılma hâli -dan, -tan
+    page: 40
+    scope: ek
+    strength: zorunlu
+    form: "دن"
+    rule: "Ayrılma hâli eki دن ile yazılır."
+    apply: "-dan/-den/-tan/-ten hepsi دن."
+    examples: {işten: "ایشدن", koşmadan: "قوشمەدن", içmekten: "ایچمكدن", herkesten: "هركسدن", hepten: "هپدن", yapmaktan: "یاپمقدن", "önden": "أوڭدن"}
+    related: [ST-01]
+    tags: [ek, isim çekim, hâl, ayrılma, د]
+
+  - id: EK-VAS
+    title: Vasıta hâli -la, -yla
+    page: [38, 41]
+    scope: ek
+    strength: zorunlu
+    form: "لە ، یلە"
+    rule: "Vasıta hâli eki لە (ünlüden sonra یلە) ile yazılır."
+    apply: "Ünsüzden sonra لە, ünlüden sonra یلە. Ayrı yazılan 'ile' ایلە; ye ile biten kelimede bitişikken EE-03."
+    examples:
+      unsuz: {bardakla: "بارداقلە", babamla: "باباملە", araçla: "آراچلە", sevinçle: "سوینجلە", gözlükle: "گوزلكلە", gözle: "گوزلە", "iyilikle": "اییلكلە"}
+      unlu: {yoluyla: "یولیلە", sonuyla: "صوڭیلە", dışıyla: "طیشیلە", içiyle: "ایچیلە", salçayla: "صالچەیلە", suyla: "صویلە", "önüyle": "أوڭیلە"}
+    related: [EE-03]
+    tags: [ek, isim çekim, hâl, vasıta]
+
+  - id: EK-ESI
+    title: Eşitlik hâli -ca, -ça
+    page: 41
+    scope: ek
+    strength: zorunlu
+    form: "جە"
+    rule: "Eşitlik eki جە ile yazılır."
+    apply: "-ca/-ce/-ça/-çe hepsi جە."
+    examples: {çocukça: "چوجقجە", erkekçe: "أركجە", böylece: "بویلەجە", kısaca: "قیصەجە", sizce: "سزجە", bence: "بنجە", "iyice": "اییجە"}
+    tags: [ek, isim çekim, eşitlik, ج]
+
+  - id: EK-IY1
+    title: İyelik 1. tekil -m
+    page: 41
+    scope: ek
+    strength: zorunlu
+    form: "م"
+    rule: "Birinci tekil şahıs iyelik eki م ile yazılır."
+    apply: "Ünlüden sonra doğrudan م. Ünsüzden sonra bağlayıcı ünlü genellikle yazılmaz (چایم); munfasıla harften sonra açık hecede yazılır (EE-02: أویمی)."
+    examples: {babam: "بابام", masam: "ماصام", arabam: "آرابەم", çabam: "چابەم", sorum: "صوروم", "üzüntüm": "اوزونتوم", çayım: "چایم", saçım: "صاچم", sağım: "صاغم", işim: "ایشم", gözüm: "گوزم", evimi: "أویمی", sözümün: "سوزیمڭ"}
+    related: [EE-02]
+    tags: [ek, iyelik, م]
+
+  - id: EK-IY2
+    title: İyelik 2. tekil -n
+    page: 41
+    scope: ek
+    strength: zorunlu
+    form: "ڭ"
+    rule: "İkinci tekil şahıs iyelik eki nazal nun ile yazılır (KEF-04a)."
+    apply: "Ünlü ve ünsüzden sonra ڭ. Munfasıla harften sonra açık hecede ye yazılır (گوزیڭی)."
+    note: >
+      Aynı Latin yazım 3. tekil iyelik + hâl eki de olabilir; cümleye bakılır: (onun) adını آدینی ~ (senin) adını آدیڭی,
+      (onun) kitabına كتابنە ~ (senin) kitabına كتابڭە. sen/senin, 'Ey …'/'Yâ …' hitabı ya da 2. tekil fiil varsa 2. tekildir (dualar).
+    examples: {deden: "ددەڭ", sarman: "صارمەڭ", çantan: "چانطەڭ", sıran: "صیرەڭ", sorun: "صوروڭ", "yazın": "یازیڭ", "sayın": "صاییڭ", arkadaşın: "آرقداشڭ", okulun: "اوقولڭ", konağın: "قوناغڭ", sağın: "صاغڭ", tuzun: "طوزڭ", gözünü: "گوزیڭی", adını: "آدیڭی"}
+    related: [KEF-04a, EE-02]
+    tags: [ek, iyelik, ڭ]
+
+  - id: EK-IY3
+    title: İyelik 3. tekil -ı, -sı
+    page: 41
+    scope: ek
+    strength: zorunlu
+    form: "ی ، سی"
+    rule: "Yapısı itibarıyla açık hece olan bu ekten sonra bir hâl eki geliyorsa ye okutucusunun düşeceği unutulmamalıdır."
+    apply: "Ünsüzden sonra ی, ünlüden sonra سی. Hâl eki gelince ye düşer (EE-01)."
+    examples: {başı: "باشی", başında: "باشندە", oğlu: "اوغلی", oğlunu: "اوغلنی", arısı: "آریسی", arısından: "آریسندن", gölgesi: "گولگەسی", gölgesine: "گولگەسنە", tuzu: "طوزی", tuzunu: "طوزینی", evi: "أوی", evini: "أوینی"}
+    related: [EE-01, EE-02]
+    tags: [ek, iyelik, ی, س]
+
+  - id: EK-IY4
+    title: İyelik 1. çoğul -mız
+    page: 41
+    scope: ek
+    strength: zorunlu
+    form: "مز"
+    rule: "Birinci çoğul şahıs iyelik eki مز ile yazılır."
+    apply: "Ek ünlüsü (ı i u ü) yazılmaz; munfasıla harften sonra açık hecede ye yazılır (بریمز)."
+    examples: {hepimiz: "هپمز", çocuğumuz: "چوجغمز", sesimiz: "سسمز", elimiz: "ألمز", kolumuz: "قولمز", oğlumuz: "اوغلمز", koyunumuz: "قویونمز", kasamız: "قاصەمز", ablamız: "آبلامز", yavrumuz: "یاورومز", sobamız: "صوبەمز", bileğimiz: "بیلگمز", birimiz: "بریمز", derimiz: "دریمز"}
+    related: [EE-02]
+    tags: [ek, iyelik, مز]
+
+  - id: EK-IY5
+    title: İyelik 2. çoğul -nız
+    page: 42
+    scope: ek
+    strength: zorunlu
+    form: "ڭز"
+    rule: "İkinci çoğul şahıs iyelik eki ڭز ile yazılır; isimlere getirilen bu ekte okutucu kullanılmaz (fiillere getirilen kibarlık ekinden farkı: KEF-04b, EK-EMR-2P)."
+    apply: "İsim + ڭز (ye yok). Munfasıla harften sonra açık hecede ye yazılır (ییلدیزیڭز)."
+    examples: {"neneniz": "ننەڭز", "çeneniz": "چڭەڭز", sevginiz: "سوگیڭز", saygınız: "صایغیڭز", ilginiz: "ایلگیڭز", silginiz: "سیلگیڭز", odanız: "اوطەڭز", ağabeyiniz: "آغابگڭز", sesiniz: "سسڭز", kardeşiniz: "قرداشڭز", geminiz: "گمیڭز", torununuz: "طورونڭز", yıldızınız: "ییلدیزیڭز", sözünüz: "سوزیڭز"}
+    related: [KEF-04b, EK-EMR-2P, EE-02]
+    tags: [ek, iyelik, ڭز]
+
+  - id: EK-IY6
+    title: İyelik 3. çoğul -ları
+    page: 42
+    scope: ek
+    strength: zorunlu
+    form: "لری"
+    rule: "Üçüncü çoğul şahıs iyelik eki لری ile yazılır."
+    examples: {ağaçları: "آغاجلری", otları: "اوتلری", suları: "صولری", kuşları: "قوشلری", yeşillikleri: "یشیللكلری", sıcakları: "صیجاقلری", soğukları: "صوغوقلری"}
+    tags: [ek, iyelik, لری]
+
+  - id: EK-COK
+    title: Çoğul eki -lar, -ler
+    page: 42
+    scope: ek
+    strength: zorunlu
+    form: "لر"
+    rule: "Çoğul eki لر ile yazılır. Bu eki alan kelimeler 'la' sesi ile biten ve geniş zaman eki almış fiillerle karıştırılmamalıdır."
+    apply: "İsim + çoğul -> لر (elif yok). Fiil kökü -la + geniş zaman -> لار (kök korunur)."
+    note: >
+      -lar ve -ler her zaman لر, kalın kelimede de (2026-11-06, el denetimi: matbaalar مطبعەلر, model مطبعلار yazmıştı). ە ile biten kökün
+      ە'si çoğulda kalır: netîceler نتیجەلر, sahîfelerini صحیفەلرینی.
+    examples:
+      isim_cogul: {sular: "صولر", taşlar: "طاشلر", sağlar: "صاغلر", çapalar: "چاپەلر", kaplar: "قاپلر", günler: "گونلر", geceler: "كیجەلر", "sözcülerimiz": "سوزجیلریمز"}
+      fiil_genis_zaman: {"sular (sula-r)": "صولار", "taşlar (taşla-r)": "طاشلار", "sağlar (sağla-r)": "صاغلار", "çapalar (çapala-r)": "چاپەلار", "kaplar (kapla-r)": "قاپلار"}
+    related: [EK-GEN, KE-04]
+    tags: [ek, çoğul, لر]
+
+  - id: EK-SOR
+    title: Soru eki -mı, -mi, -mu, -mü
+    page: 42
+    scope: ek
+    strength: zorunlu
+    form: "می"
+    rule: "İsim ve fiillerdeki soru eklerinin imlâları aynıdır."
+    apply: "Her zaman می; örneklerde kelimeye bitişik yazılmış. Arkasından gelen şahıs ekleri ona eklenir (میسڭ، میدر)."
+    examples: {"yazdı mı": "یازدیمی", "oluyor mu": "اولویورمی", "öldünüz mü": "ئولدیڭزمی", "kalem mi": "قلممی", "alır mısın": "آلیرمیسڭ", "nasıl mı": "ناصلمی", "var mı": "وارمی", "yok mu": "یوقمی", "doğru mu": "طوغریمی", "öyle midir": "أویلەمیدر"}
+    tags: [ek, soru, می]
+
+  - id: EK-KI1
+    title: Aitlik eki -ki
+    page: 42
+    scope: ek
+    strength: zorunlu
+    form: "كی"
+    rule: >
+      Sadece isimlerin sonuna getirilir ve bitişik yazılır; fiillerden sonra gelmez. Osmanlıcada kef harfiyle birlikte ye okutucusu ile gösterilir.
+      Cümleden çıkarıldığında mana bozulur. İsmin kimle, neyle alâkalı olduğunu belirtir ya da zarfiyeti, bir şeyin içinde bulunmayı ifade eder.
+      Ses uyumuna göre bazen -kü okunur (bugünkü, dünkü).
+    apply: "İsim + كی bitişik."
+    examples: {arkadaki: "آرقەدەكی", evdeki: "أودەكی", seninki: "سنڭكی", yarınki: "یارینكی", sendeki: "سندەكی", dünkü: "دونكی", bugünkü: "بوگونكی"}
+    related: [EK-KI2]
+    tags: [ek, ki, كی]
+
+  - id: EK-KI2
+    title: Bağlaç olan -ki
+    page: 43
+    scope: ek
+    strength: zorunlu
+    form: "كە"
+    rule: >
+      Aslen Farsça olan bu ikinci -ki, Osmanlıcada aslına uygun olarak he okutucusu ile yazılır; hem isimlerden hem fiillerden sonra gelebilir.
+      Yardımcı cümleyi asıl cümleye sebep, sonuç, açıklama ve kuvvetlendirme cihetleriyle bağlar; cümleden çıkarılsa bile mana bozulmaz; şüphe ve endişe bildirir.
+      Günümüz imlâsında ayrı yazılır; Osmanlıcada ise he ile yazıldığından aitlik -ki'den zaten farklı olup karışma riski olmadığından bitişik yazılır.
+    apply: "Bağlaç ki -> كە, önceki kelimeye bitişik."
+    examples: {"gör ki": "گوركە", "bil ki": "بیلكە", "bilmem ki": "بیلمەمكە", "baktım ki": "باقدمكە", "kaldı ki": "قالدیكە", "bilmezsin ki": "بیلمزسڭكە", "oynamaz ki": "اوینامازكە", sanki: "صانكە", çünkü: "چونكە", belki: "بلكە", "velev ki": "ولوكە", "madem ki": "مادامكە", halbuki: "حالبوكە", "yazık ki": "یازیقكە"}
+    related: [EK-KI1]
+    tags: [ek, ki, كە, bağlaç]
+
+# =====================================================================
+# FİİL ÇEKİM EKLERİ — zaman (s.43–47)
+# =====================================================================
+  - id: EK-GEN
+    title: Geniş zaman (olumlu)
+    page: [43, 44]
+    scope: ek
+    strength: zorunlu
+    form: "ر ، ار ، یر ، ور"
+    rule: >
+      Fiil kökü sesli harfle bitiyorsa sadece ر getirilir. Sessiz harfle biten fiillerde kelime -ar, -ır, -ir, -ur, -ür hangi sesliyi taşıyorsa
+      icap eden okutucu kullanılır (ار، یر، ور). Ancak he okutucuları kapalı hecelerde kullanılmadığından -er şeklinde biten geniş zaman eklerinde okutucu gelmez.
+      Fiil kökü ra harfiyle ve geniş zamanda -ır, -ir gibi ye okutucusuna ihtiyaç gösteren şekilde bitiyorsa, normalde terk edilmemesi gereken bu ye okutucusu kullanılmadan da yazılabilir.
+    apply: >
+      Ünlüyle biten kök + ر (e ile biten kökte ە düşer: KE-05). Ünsüzle biten kök: -ar -> ار, -ır/-ir -> یر, -ur/-ür -> ور, -er -> ر.
+      r ile biten kökte -ır/-ir -> یر veya ر (ویریر / ویرر).
+    examples:
+      unlu_kok: {ara: "آرا", ararım: "آرارم", başlarsın: "باشلارسڭ", oynar: "اوینار", başlarız: "باشلارز", yaşarsınız: "یاشارسڭز", adarlar: "آدارلر", yürü: "یورو", yürürüm: "یورورم", uyursun: "اویورسڭ", büyür: "بویور", tanırsınız: "طانیرسڭز"}
+      ar: {yazarım: "یازارم", bakarsın: "باقارسڭ", kayar: "قایار", salarız: "صالارز", yolarsınız: "یولارسڭز", dolarlar: "طولارلر"}
+      ur_ür: {görürüm: "گورورم", bulursun: "بولورسڭ", kurur: "قورور", okuruz: "اوقورز", savunursunuz: "صاوونورسڭز", dururlar: "طورورلر"}
+      ır_ir: {bilirim: "بیلیرم", alırsın: "آلیرسڭ", verir: "ویریر", kalırız: "قالیرز", gelirsiniz: "گلیرسڭز", işitirler: "ایشیتیرلر"}
+      er: {geçer: "گچر", ister: "ایستر", işler: "ایشلر", dinler: "دیڭلر", bekler: "بكلر", söyler: "سویلر"}
+      r_kok: {verir: "ویریر / ویرر", çevirir: "چویرر", andırır: "آڭدیرر", getirir: "گتیرر", indirir: "ایندیرر", bitirir: "بیتیرر"}
+    related: [KE-05, KE-08, EK-COK]
+    tags: [ek, fiil çekim, geniş zaman, ر]
+
+  - id: EK-GEN-NEG
+    title: Geniş zaman (olumsuz)
+    page: 44
+    scope: ek
+    strength: zorunlu
+    form: "مام/مم ، مازسڭ/مزسڭ ، ماز/مز ، مایز/مەیز ، مازسڭز/مزسڭز ، مازلر/مزلر"
+    rule: >
+      Olumsuz geniş zaman çekimlerinde sonu e sesi ile biten olumsuzluk eklerindeki he okutucuları terk edilirken, a seslerindeki elif okutucuları terk edilmez.
+      1. çoğul şahıs çekimlerinde her iki okutucu da terk edilemezken, bu çekimlerde gelen -yız, -yiz ekleri یز suretinde yazıldığı gibi ییز suretinde de yazılabilir.
+    apply: "-maz -> ماز (elif kalır), -mez -> مز (he düşer). 1. çoğulda: مایز / ماییز ; مەیز / مەییز."
+    examples:
+      kalin: {oynamam: "اوینامام", kıyamazsın: "قیامازسڭ", çağırmaz: "چاغیرماز", açmayız: "آچمایز", kırmazsınız: "قیرمازسڭز", katlamazlar: "قاتلامازلر", yürümem: "یورومم", korumazsın: "قورومازسڭ", okumaz: "اوقوماز", oturmayız: "اوتورمایز", durmazlar: "طورمازلر"}
+      ince: {istemem: "ایستەمم", beklemezsin: "بكلەمزسڭ", dinlemez: "دیڭلەمز", beğenmeyiz: "بگنمەیز", söylemezsiniz: "سویلەمزسڭز", işlemezler: "ایشلەمزلر", görüşmezsiniz: "گوروشمزسڭز"}
+    related: [EE-04]
+    tags: [ek, fiil çekim, geniş zaman, olumsuz, ما, مە]
+
+  - id: EK-SIM
+    title: Şimdiki zaman -yor (olumlu)
+    page: [44, 45]
+    scope: ek
+    strength: zorunlu
+    form: "یور"
+    rule: >
+      Fiil kökü sesli harfle bitiyorsa (açık hece) sadece -yor (یور) eki getirilir; bilhassa bu hâllerde kelime kökünün muhafazasına dikkat edilmelidir.
+      a, e, ı, i seslilerini barındıran ve sessiz harfle biten fiillere ses uyumuna uygun ی bağlayıcı ünlüsünü alarak ییور şeklinde gelir.
+      o, ö, u, ü seslilerini barındıran ve sessiz harfle biten fiillere ی bağlayıcı ünlüsü ile getirilse de ses uyumuna uygun و bağlayıcı ünlüsünü alarak ویور şeklinde de gelebilir.
+      Günümüz imlâsında 'yıkıyor'un yıkamak mı yıkmak mı olduğu hemen anlaşılmaz; Osmanlıcada 'yıkmak' kökü 'yık' korunarak ییقییور, 'yıkamak' kökü 'yıka' korunarak ییقایور yazılır.
+    apply: "Ünlüyle biten kök: kök (aynen) + یور. Ünsüzle biten kök: a/e/ı/i'li ise + ییور; o/ö/u/ü'lü ise + ویور (veya ییور)."
+    examples:
+      unlu_kok: {bekliyorum: "بكلەیورم", arıyorsun: "آرایورسڭ", ağlıyor: "آغلایور", söylüyoruz: "سویلەیورز", dinliyorsunuz: "دیڭلەیورسڭز", okuyorlar: "اوقویورلر"}
+      kok_ayrimi: {"(arabayı) yıkıyorum": "ییقایورم", "(binayı) yıkıyorum": "ییقییورم", "(memuru göreve) atıyorsun": "آتایورسڭ", "(topu) atıyorsun": "آتییورسڭ", "(kapıyı) kapıyor": "قاپایور", "(ödülü) kapıyor": "قاپییور", "(elbise) kuruyor": "قورویور", "(saati) kuruyor": "قورییور", "(çocuk) uyuyor": "اویویور", "(imama) uyuyor": "اوییور", "(Allah'tan) diliyorum": "دیلەیورم", "(ekmeği) diliyorum": "دیلییورم", "(bıçağı) biliyor": "بیلەیور", "(konuyu) biliyor": "بیلییور"}
+      a_e_ı_i: {yapıyorum: "یاپییورم", takıyorsun: "طاقییورسڭ", açıyor: "آچییور", çıkıyoruz: "چیقییورز", veriyorsunuz: "ویرییورسڭز", kalıyorlar: "قالییورلر", çekiyorum: "چكییورم", tıkıyorsun: "طیقییورسڭ", biliyor: "بیلییور", giriyoruz: "گیرییورز", gidiyorsunuz: "گیدییورسڭز", siliyorlar: "سیلییورلر"}
+      o_ö_u_ü: {soruyorum: "صورویورم", buluyorsun: "بولویورسڭ", tutuyor: "طوتویور", duyuyoruz: "دویویورز", bozuyorsunuz: "بوزییورسڭز", koşuyorlar: "قوشییورلر", ölçüyorum: "أولچویورم", büküyorsun: "بوكویورسڭ", döküyor: "دوكویور", dönüyoruz: "دونویورز", gülüyorsunuz: "گولییورسڭز", küsüyorlar: "كوسییورلر"}
+    note: "Kitap bu kuralı 'Osmanlıcada kelime kökünün muhafaza edilmesi kaidesi, Türkçenin yapısında bulunan nükteleri koruma gayesine yönelik bir yazı dili zenginliğidir' diye özetler."
+    related: [KE-04, KE-08]
+    tags: [ek, fiil çekim, şimdiki zaman, یور]
+
+  - id: EK-SIM-NEG
+    title: Şimdiki zaman (olumsuz)
+    page: 45
+    scope: ek
+    strength: zorunlu
+    form: "مایور ، مەیور (veya مییور)"
+    rule: "Olumsuzluk ekleri olan ما ve مە ilâvesiyle yapılır. Elif ve he okutucularının yerine sadece ye okutucusu getirilerek de yazılabilir. Ancak okutucu vav ile yazılmaz."
+    apply: "-mıyor/-muyor -> مایور ; -miyor/-müyor -> مەیور ; alternatif: مییور. Hiçbir zaman مویور."
+    examples: {kaçmıyorum: "قاچمایورم", bulmuyorsun: "بولمایورسڭ", sarmıyor: "صارمایور", şaşmıyoruz: "شاشمایورز", takmıyorsunuz: "طاقمییورسڭز", tutmuyorlar: "طوتمییورلر", girmiyorum: "گیرمەیورم", gelmiyorsun: "گلمەیورسڭ", göndermiyorsunuz: "گوندرمییورسڭز", görüşmüyorlar: "گوروشمییورلر"}
+    related: [EE-04]
+    tags: [ek, fiil çekim, şimdiki zaman, olumsuz]
+
+  - id: EK-MKT
+    title: Şimdiki zaman -makta, -mekte
+    page: 45
+    scope: ek
+    strength: zorunlu
+    form: "مقدە ، مكدە"
+    rule: "Şimdiki zaman eki (-yor) olmakla birlikte bu ek de şimdiki zamanı ifade eder."
+    apply: "-makta -> مقدە ; -mekte -> مكدە ; şahıs ekleri arkasına (مقدەیم، مكدەسڭ)."
+    examples: {gülmekteyim: "گولمكدەیم", aramaktasın: "آرامقدەسڭ", çözmekte: "چوزمكدە", uzaklaşmaktayız: "اوزاقلاشمقدەیز", bilmektesiniz: "بیلمكدەسڭز", tırmanmaktalar: "طیرمانمقدەلر"}
+    tags: [ek, fiil çekim, şimdiki zaman, مقدە]
+
+  - id: EK-MIS
+    title: Miş'li geçmiş zaman
+    page: 46
+    scope: ek
+    strength: zorunlu
+    form: "مش"
+    rule: "Miş'li geçmiş zaman eki مش ile yazılır. Bu zamanın olumsuzluk eklerindeki okutucu harfler terk edilmezler."
+    apply: "-mış/-miş/-muş/-müş -> مش. Olumsuz: مامش / مەمش (okutucu kalır)."
+    examples:
+      olumlu: {bulmuşum: "بولمشم", almışsın: "آلمشسڭ", çizmişiz: "چیزمشز", yemişsiniz: "ییمشسڭز", konuşmuşlar: "قونوشمشلر"}
+      olumsuz: {aramamışım: "آرامامشم", sormamışsın: "صورمامشسڭ", ermemiş: "ایرمەمش", silmemiş: "سیلمەمش", acımamışsınız: "آجیمامشسڭز", görmemişler: "گورمەمشلر"}
+    tags: [ek, fiil çekim, geçmiş zaman, مش]
+
+  - id: EK-DI
+    title: Di'li geçmiş zaman
+    page: 46
+    scope: ek
+    strength: zorunlu
+    form: "دی"
+    rule: >
+      Di'li geçmiş zaman eki دی ile yazılır. Bu ek şahıs eklerinden birisini aldığında içinde bulunduğu hece kapalı ise ekteki ye okutucusu düşer.
+      Bu zamanın olumsuzluk eklerindeki okutucular yazılabilirse de terk edilmiş hâli daha çok kullanılmıştır.
+    apply: >
+      -dı/-di/-du/-dü/-tı/-ti/-tu/-tü -> دی (t sesi de د). Şahıs ekiyle hece kapanırsa ye düşer (یازدم، اوقودڭ، اوچدق);
+      açık kalırsa ye yazılır (آغلادی، أریدیلر). Olumsuz: قاچمدی (yaygın) / قاچمادی.
+    examples:
+      temel: {yazdı: "یازدی", geldi: "گلدی", buldu: "بولدی", yaptı: "یاپدی", geçti: "گچدی", göçtü: "گوچدی"}
+      sahis: {yazdım: "یازدم", okudun: "اوقودڭ", uçtuk: "أوچدق", ağladı: "آغلادی", öksürdünüz: "أوكسوردیڭز", eridiler: "أریدیلر"}
+      olumsuz: {kaçmadı: "قاچمدی / قاچمادی", üzülmedi: "أوزولمدی / أوزولمەدی", başlamadı: "باشلامدی / باشلامادی"}
+    related: [EE-02, EE-04, ST-01]
+    tags: [ek, fiil çekim, geçmiş zaman, دی]
+
+  - id: EK-ACK
+    title: Gelecek zaman (olumlu)
+    page: 46
+    scope: ek
+    strength: zorunlu
+    form: "اجق ، ەجك (ünlüden sonra یاجق ، یەجك)"
+    rule: >
+      Fiil kökü sessiz harfle bitiyorsa sesli uyumuna göre -ecek (ەجك) veya -acak (اجق) eklerinden biri getirilir. Bu ihtimalde hece açılması olduğundan (açık hece)
+      he okutucusu terk edilmemelidir. Fiil kökü sesli harfle bitiyorsa gelecek zaman eki kaynaştırma ünsüzü (ی) alır ve -yecek (یەجك) veya -yacak (یاجق) şeklinde yazılır.
+    apply: "Ünsüzden sonra اجق / ەجك; ünlüden sonra یاجق / یەجك. Ünlüyle başlayan ek gelince ق -> غ, ك -> گ (EE-05)."
+    examples:
+      unsuz: {kazacağım: "قازاجغم", bakacaksın: "باقاجقسڭ", açacak: "آچاجق", bulacağız: "بولاجغز", soracaksınız: "صوراجقسڭز", dikeceğim: "دیكەجگم", sökeceksin: "سوكەجكسڭ", seveceğiz: "سوەجگز", gireceksiniz: "گیرەجكسڭز", gülecekler: "گولەجكلر"}
+      unlu: {arayacağım: "آرایاجغم", kapayacaksın: "قاپایاجقسڭ", arayacak: "آرایاجق", dokuyacağız: "طوقویاجغز", uyuyacaksınız: "اویویاجقسڭز", soluyacaklar: "صولویاجقلر", diyeceğim: "دییەجگم", üşüyecek: "أوشویەجك", söyleyeceğiz: "سویلەیەجگز", yürüyeceksiniz: "یورویەجكسڭز", bekleyecekler: "بكلەیەجكلر"}
+    related: [EE-05, KE-07]
+    tags: [ek, fiil çekim, gelecek zaman, اجق, ەجك]
+
+  - id: EK-ACK-NEG
+    title: Gelecek zaman (olumsuz)
+    page: 47
+    scope: ek
+    strength: genellikle
+    form: "مایاجق ، مەیەجك"
+    rule: "Olumsuz gelecek zaman مە ve ما ilâvesiyle yapılır. Olumsuzluk eklerinin sonundaki okutucu elif ve he harfleri terk edilebilirse de bu zamanda yazılması daha uygundur."
+    apply: "-mayacak -> مایاجق, -meyecek -> مەیەجك. Kitabın kabul ettiği kısaltma (میاجق / میەجك) hedef yazımda kullanılmaz (EE-04)."
+    examples: {çatmayacağım: "چاتمایاجغم", satmayacaksın: "صاتمایاجقسڭ", yutmayacaksınız: "یوتمایاجقسڭز", uçmayacaklar: "اوچمایاجقلر", delmeyeceğim: "دلمەیەجگم", inmeyeceksin: "اینمەیەجكسڭ", dinlemeyecek: "دیڭلەمەیەجك", yemeyeceğiz: "ییمەیەجگز", demeyeceksiniz: "دیمەیەجكسڭز", vermeyecekler: "ویرمەیەجكلر", sormayacağım: "صورمایاجغم / صورمیاجغم", gelmeyecekler: "گلمەیەجكلر / گلمیەجكلر", görmeyecek: "گورمەیەجك / گورمیەجك"}
+    related: [EE-04, YE-05]
+    tags: [ek, fiil çekim, gelecek zaman, olumsuz]
+
+# =====================================================================
+# KİP EKLERİ (s.47–48)
+# =====================================================================
+  - id: EK-EMR
+    title: Emir kipi 2. tekil (fiil kökü)
+    page: 47
+    scope: ek
+    strength: zorunlu
+    form: "(eksiz)"
+    rule: "2. tekil şahıs emir kipi, fiillerin yalın hâlidir; aynı zamanda o fiilin kökünü teşkil ettiğinden imlâ cihetiyle oldukça mühimdir. Zira fiillerle alâkalı bütün ekler, yapısı bozulmadan bu kök üzerine getirilir."
+    examples: {yap: "یاپ", sor: "صور", bil: "بیل", düşün: "دوشون", konuş: "قونوش", "paylaş": "پایلاش"}
+    related: [KE-04, TRO-01]
+    tags: [ek, kip, emir, kök]
+
+  - id: EK-EMR-3S
+    title: Emir kipi 3. tekil -sın
+    page: 47
+    scope: ek
+    strength: zorunlu
+    form: "سین ، سون"
+    rule: "3. tekil şahıs için kullanılan -sın, -sin, -sun, -sün (سین، سون) ekleri, 2. tekil şahıs için kullanılan ve kâf-ı nûnî ile yazılan -sın (سڭ) eki ile karıştırılmamalıdır."
+    apply: "Emir 3. tekil: ı/i'li -> سین, u/ü'lü -> سون. 2. tekil şahıs eki -sın -> سڭ."
+    examples:
+      emir_3_tekil: {kazsın: "قازسین", arasın: "آراسین", gezsin: "گزسین", dursun: "طورسون", koşsun: "قوشسون", yüzsün: "یوزسون"}
+      karsilastirma: {"(o) açsın": "آچسین", "(sen) açsın": "آچسڭ", "(o) yazsın": "یازسین", "(sen) yazasın": "یازاسڭ", "(o) okusun": "اوقوسون", "(sen) okursun": "اوقورسڭ"}
+    note: "Bu ekte ses uyumuna göre okutucu ی veya و yazılıyor (سین/سون); ST-01 gereği ص kullanılmaz."
+    related: [KEF-04a, ST-01]
+    tags: [ek, kip, emir, سین, سون, سڭ]
+
+  - id: EK-EMR-2P
+    title: Emir kipi 2. çoğul -ın, -ınız
+    page: [47, 48]
+    scope: ek
+    strength: zorunlu
+    form: "ڭ ، یڭ ، یڭز"
+    rule: >
+      2. çoğul şahıs emir kipi eki olup aynı zamanda 2. tekil şahıslar için kibarlık veya ta'zîm ifade eden ve fiiller üzerine getirilen
+      -nız, -niz, -ınız, -iniz eklerinden önce ye okutucusu kullanılır. Bu yazım, aynı kalıpla yazılan ama isimler üzerine getirilen mülkiyet eklerinden
+      imlâ cihetiyle ayrıldığından bu ekler birbirine karıştırılmamalıdır.
+    apply: "Emir -ın/-in/-un/-ün -> ڭ (ünlüden sonra یڭ). Emir/kibarlık -ınız -> یڭز. İsim iyeliği -ınız -> ڭز (ye yok)."
+    examples:
+      emir_in: {gidin: "گیدڭ", sorun: "صورڭ", yapın: "یاپڭ", alın: "آلڭ", yıkayın: "ییقایڭ", yürüyün: "یورویڭ"}
+      emir_iniz: {gidiniz: "گیدیڭز", sorunuz: "صوریڭز", yapınız: "یاپیڭز", alınız: "آلیڭز", yıkayınız: "ییقاییڭز", yürüyünüz: "یوروییڭز"}
+      fiil_vs_isim: {"yayınız! (fiil)": "یاییڭز", "yayınız (isim)": "یایڭز", "katınız! (fiil)": "قاتیڭز", "katınız (isim)": "قاتڭز", "saçınız! (fiil)": "صاچیڭز", "saçınız (isim)": "صاچڭز", "yatınız! (fiil)": "یاتیڭز", "yatınız (isim)": "یاتڭز", "kaçınız! (fiil)": "قاچیڭز", "kaçınız (isim)": "قاچڭز"}
+    related: [KEF-04b, EK-IY5, EK-FF-NN]
+    tags: [ek, kip, emir, ڭ, یڭز]
+
+  - id: EK-EMR-3P
+    title: Emir kipi 3. çoğul -sınlar
+    page: 48
+    scope: ek
+    strength: zorunlu
+    form: "سینلر ، سونلر"
+    examples: {kalksınlar: "قالقسینلر", yesinler: "ییسینلر", bulsunlar: "بولسونلر", görsünler: "گورسونلر", bilsinler: "بیلسینلر", "doysunlar": "طویسونلر"}
+    related: [EK-EMR-3S]
+    tags: [ek, kip, emir]
+
+  - id: EK-SRT
+    title: Şart eki -sa, -se
+    page: 48
+    scope: ek
+    strength: zorunlu
+    form: "سە"
+    rule: "Bu ek kapalı bir hecede geldiğinde de he harfi terk edilmez. Hiçbir ekte sad ve tı harflerinin kullanılmayacağı unutulmamalıdır."
+    apply: "-sa/-se her zaman سە; arkasına şahıs eki gelip hece kapansa da ە kalır (یازسەڭ، وارسەق)."
+    examples: {okusam: "اوقوسەم", yazsan: "یازسەڭ", bilse: "بیلسە", varsak: "وارسەق", düşünseniz: "دوشونسەڭز", ağlasalar: "آغلاسەلر"}
+    related: [ST-01, HE-01]
+    tags: [ek, kip, şart, سە]
+
+  - id: EK-IST
+    title: İstek eki -a, -e
+    page: 48
+    scope: ek
+    strength: zorunlu
+    form: "ا ، ە"
+    rule: "İstek eki ا / ە ile yazılır."
+    apply: "-a -> ا, -e -> ە; ünlüden sonra kaynaştırma ی (یا، یە)."
+    examples: {içeyim: "ایچەیم", bakasın: "باقاسڭ", konuşa: "قونوشا", yürüyelim: "یورویەلم", okuyasınız: "اوقویاسڭز", "ütüleyeler": "اوتولەیەلر"}
+    tags: [ek, kip, istek]
+
+  - id: EK-GRK
+    title: Gereklilik eki -malı, -meli
+    page: 48
+    scope: ek
+    strength: zorunlu
+    form: "ملی"
+    rule: >
+      Bu ekten sonra ye harfiyle başlayan bir ek gelirse ikinci ye ayrı yazılır.
+      Bununla birlikte dikkat edilmelidir ki hafifleştirilmiş masdar ekine (-ma, -me) olumlu sıfat eki (-lı, -li) getirildiğinde he okutucusu terk edilmez.
+    apply: "Gereklilik -malı/-meli -> ملی (elif/he yok). + ی ile başlayan ek -> ZWNJ ile ayrı (دیڭلەملی‌یم). Sıfat 'seçmeli' gibi -me+-li -> مەلی (he kalır)."
+    examples:
+      gereklilik: {dinlemeliyim: "دیڭلەملی‌یم", kılmalısın: "قیلملیسڭ", birleştirmeli: "برلشدیرملی", açmalıyız: "آچملی‌یز", bilmelisiniz: "بیلملیسڭز", sormalılar: "صورملیلر"}
+      me_li_sifat: {"seçmeli (ders)": "سچمەلی", "asmalı (bahçe)": "آصمەلی", "kurmalı (oyuncak)": "قورمەلی", "bölmeli (kutu)": "بولمەلی", "burmalı (minare)": "بورمەلی", "sürmeli (göz)": "سورمەلی"}
+    related: [YE-03, EK-FI-MA]
+    tags: [ek, kip, gereklilik, ملی]
+
+  - id: EK-YTR
+    title: Yeterlik eki -abil, -ebil
+    page: 48
+    scope: ek
+    strength: zorunlu
+    form: "ابیل ، ەبیل"
+    examples: {olabilir: "اولابیلیر", kaçabilir: "قاچابیلیر", kalabilir: "قالابیلیر", çözebilir: "چوزەبیلیر", gidebilir: "گیدەبیلیر", bilebilir: "بیلەبیلیر"}
+    tags: [ek, kip, yeterlik]
+
+# =====================================================================
+# YAPIM EKLERİ (s.39, 49–54)
+# =====================================================================
+  - id: EK-II-LIK
+    title: İsimden isim -lık (yer, alet, sıfat)
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "لق ، لك"
+    examples: {sağlık: "صاغلق", samanlık: "صامانلق", yolluk: "یوللق", iyilik: "ایلك", güzellik: "گوزللك", gözlük: "گوزلك"}
+    tags: [ek, yapım, isimden isim]
+
+  - id: EK-II-CI
+    title: İsimden isim -cı (meslek)
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "جی"
+    examples: {camcı: "جامجی", bezci: "بزجی", sucu: "صوجی", gözcü: "گوزجی", aşçı: "آشجی", işçi: "ایشجی", "okçu": "اوقجی"}
+    tags: [ek, yapım, isimden isim]
+
+  - id: EK-II-LI
+    title: İsimden isim -lı (olumlu sıfat)
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "لی"
+    examples: {Ispartalı: "اسپارطەلی", sevimli: "سویملی", tuzlu: "طوزلی", ölümlü: "ئولوملی", tatlı: "طاتلی", uykulu: "اویقولی"}
+    tags: [ek, yapım, isimden isim]
+
+  - id: EK-II-SIZ
+    title: İsimden isim -sız (olumsuz sıfat)
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "سز"
+    examples: {ıssız: "ایصسز", sessiz: "سسسز", sonsuz: "صوڭسز", öksüz: "أوكسز", susuz: "صوسز", gönülsüz: "گوڭلسز"}
+    tags: [ek, yapım, isimden isim]
+
+  - id: EK-II-CIK
+    title: İsimden isim -cık, -cağız (küçültme)
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "جق ، جك ، جغز ، جگز"
+    examples: {ufacık: "اوفاجق", biricik: "بریجك", kuzucuk: "قوزیجق", küçücük: "كوچوجك", çocukçağız: "چوجقجغز", köyceğiz: "كویجگز"}
+    tags: [ek, yapım, isimden isim]
+
+  - id: EK-II-DAS
+    title: İsimden isim -daş (eşlik)
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "داش ، دش"
+    examples: {dindaş: "دینداش", arkadaş: "آرقداش", kardaş: "قرداش", sesdeş: "سسدش", meslektaş: "مسلكداش", işteş: "ایشدش"}
+    tags: [ek, yapım, isimden isim]
+
+  - id: EK-IF-LA
+    title: İsimden fiil -la, -le
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "لا ، لە"
+    examples: {başla: "باشلا", sula: "صولا", açıkla: "آچیقلا", gizle: "كیزلە", işle: "ایشلە", gözle: "گوزلە"}
+    related: [YP-01]
+    tags: [ek, yapım, isimden fiil]
+
+  - id: EK-IF-LAN
+    title: İsimden fiil -lan, -len
+    page: 49
+    scope: ek
+    strength: zorunlu
+    form: "لان ، لن"
+    examples: {hızlan: "خیزلان", hoşlan: "خوشلان", canlan: "جانلان", yeşillen: "یشیللن", süslen: "سوسلن", seslen: "سسلن"}
+    tags: [ek, yapım, isimden fiil]
+
+  - id: EK-IF-LAS
+    title: İsimden fiil -laş, -leş
+    page: 50
+    scope: ek
+    strength: zorunlu
+    form: "لاش ، لش"
+    examples: {yardımlaş: "یاردیملاش", bayramlaş: "بایراملاش", karşılaş: "قارشیلاش", iyileş: "ایلش", irileş: "ایریلش", sözleş: "سوزلش"}
+    tags: [ek, yapım, isimden fiil]
+
+  - id: EK-FF-DIR
+    title: Fiilden fiil — ettirgen -ır, -dır, -tır
+    page: 50
+    scope: ek
+    strength: zorunlu
+    form: "یر ، دیر"
+    rule: "Bu ek bazen te harfi ile yazılmışsa da tercih edilmemelidir. Ettirgenlik eki olan (دیر) ile isimlerin sonuna gelen bildirme eki (در) karıştırılmamalıdır. Ettirgenlik eki ye okutucusu ile yazılırken bildirme ekinde ye kullanılmaz."
+    apply: "-tır/-dır ettirgen -> دیر (ت değil); -ır -> یر. Bildirme -dır/-tır -> در."
+    examples:
+      ettirgen: {yatır: "یاتیر", içir: "ایچیر", koştur: "قوشدیر", konuştur: "قونوشدیر", bildir: "بیلدیر", buldur: "بولدیر"}
+      bildirme: {yoldur: "یولدر", uzundur: "اوزوندر", çalışkandır: "چالیشقاندر", kuştur: "قوشدر", vardır: "واردر", yoktur: "یوقدر"}
+    related: [ST-01, EE-01]
+    tags: [ek, yapım, fiilden fiil, ettirgen, bildirme, دیر, در]
+
+  - id: EK-FF-T
+    title: Fiilden fiil — ettirgen -t
+    page: 50
+    scope: ek
+    strength: zorunlu
+    form: "ت"
+    rule: "Bu ek sonu e sesi ile biten fiillere geldiğinde he okutucusu düşer."
+    examples: {art: "آرت", oynat: "اوینات", üşüt: "أوشوت", belirt: "بلیرت", uyut: "اویوت", kapat: "قاپات", izlet: "ایزلت", beklet: "بكلت", söylet: "سویلت"}
+    related: [KE-06]
+    tags: [ek, yapım, fiilden fiil, ettirgen, ت]
+
+  - id: EK-FF-NN
+    title: Fiilden fiil — edilgen (-n, -l) ve dönüşlü (-n)
+    page: 50
+    scope: ek
+    strength: zorunlu
+    form: "ن ، ل"
+    rule: "Emir kipinin ikinci çoğul şahıs eki olan (ڭ) edilgenlik ve dönüşlülük eki ile karıştırılmamalıdır."
+    apply: "Edilgen/dönüşlü -ın/-ıl -> ین / یل (bağlayıcı ünlü ی/و ile). Emir 2. çoğul -ın -> ڭ."
+    note: >
+      Ekin kendisi yalnız ل / ن'dir. Ünsüzle biten köke gelince araya giren ünlü okutucuyla (ی، و) yazılır; hece kapalı olsa da
+      yazılır ve sonraki eklerde kalır (EE-02'nin istisnası): edilmek ایدیلمك, yazılmış یازیلمش. Ünlüyle biten köke yalnız ن gelir: aran آران.
+      (Kitaptaki örneklerden ve sonradan eklenen açıklamadan.)
+    examples:
+      edilgen: {aran: "آران", bilin: "بیلین", görün: "گورون", yazıl: "یازیل", açıl: "آچیل", "süzül": "سوزول"}
+      donuslu: {bakın: "باقین", sevin: "سوین", yakın: "یاقین", "görün (dönüşlü)": "گورون", bulun: "بولون", gezin: "گزین"}
+      emir_2_cogul: {"bakın!": "باقڭ", "sevin!": "سوڭ", "bilin!": "بیلڭ", "görün!": "گورڭ", "bulun!": "بولڭ", "gezin!": "گزڭ"}
+    related: [EK-EMR-2P]
+    tags: [ek, yapım, fiilden fiil, edilgen, dönüşlü, ڭ]
+
+  - id: EK-FF-S
+    title: Fiilden fiil — işteş -ş
+    page: 51
+    scope: ek
+    strength: zorunlu
+    form: "ش"
+    examples: {anlaş: "آڭلاش", "gülüş": "گولوش", "kapış": "قاپیش", buluş: "بولوش", dönüş: "دونوش", koşuş: "قوشوش"}
+    tags: [ek, yapım, fiilden fiil, işteş]
+
+  - id: EK-FI-MAK
+    title: İsim fiil -mak, -mek
+    page: 51
+    scope: ek
+    strength: zorunlu
+    form: "مق ، مك"
+    rule: "Aslî masdarların sesli harf ile başlayan bir ek aldıklarında Türkçe imlâ kaideleri gereği yumuşayan sondaki harfleri kef ise kâf-ı yâyî, kaf ise gayın olarak yazılır."
+    apply: "-mak -> مق, -mek -> مك (fiil kökü aynen). Ünlüyle başlayan ek: مغ / مگ (EE-05)."
+    examples: {kızmak: "قیزمق", saklamak: "صاقلامق", zıplamak: "زیپلامق", sarmak: "صارمق", araştırmak: "آراشدیرمق", sormak: "صورمق", dönmek: "دونمك", sinirlenmek: "سیڭیرلنمك", üşümek: "أوشومك", yeşermek: "یشرمك", ertelemek: "ایرتەلەمك", bilmek: "بیلمك", sormağa: "صورمغە", yeşermeğe: "یشرمگە", görmeği: "گورمگی"}
+    note: "Kitap bu ekleri (isim fiil) bazı dilcilerin yapım eki olarak kabul ettiğini belirtir."
+    related: [EE-05]
+    tags: [ek, yapım, fiilden isim, masdar, مق, مك]
+
+  - id: EK-FI-MA
+    title: Hafifleştirilmiş masdar -ma, -me
+    page: 51
+    scope: ek
+    strength: zorunlu
+    form: "مە"
+    rule: >
+      Hafifleştirilmiş masdarlar isim sayıldığından her hâlükârda مە ile yazılır. Olumsuzluk eki ile karıştırılmamalıdır.
+      Hafifleştirilmiş masdarların sonlarındaki okutucu he harfleri, çok az istisna dışında, ilâve bir ek alımında terk edilmezler.
+    apply: >
+      İsim olan -ma/-me -> مە (kalın kelimede de). İyelik eki alınca ە yazılabilir de yazılmayabilir de (گلمەسی / گلمسی, ikisi de doğru).
+      Yönelme: -maya/-meye -> مەیە; eski yazım -mağa/-meğe -> مغە / مگە, ikisi de doğru; Latin -mağa/-meğe ise مغە / مگە.
+      Olumsuzluk -ma -> ما (باقما).
+    note: "2026-11-05: Risale gold'u -masI'yı 11 kez مەسی, 9 kez مسی; -maya'yı 9 kez مەیە, 4 kez مغە/مگە yazıyor (dev+pool). Kullanıcı kararı: hepsi kabul; variant seviyesinde eşit sayılır."
+    examples:
+      temel: {bağışlama: "باغیشلامە", donanma: "طونانمە", çalışma: "چالیشمە", tanışma: "طانیشمە", yazma: "یازمە", okuma: "اوقومە", gezme: "گزمە", esme: "أسمە", bekleme: "بكلەمە", bindirme: "بیندیرمە", indirme: "ایندیرمە", içme: "ایچمە"}
+      ek_alinca: {bulunması: "بولونمەسی (nadiren بولونمسی)", dinlemeleri: "دیڭلەمەلری (nadiren دیڭلەملری)", gelmesi: "گلمەسی (nadiren گلمسی)"}
+    related: [HE-03, YP-02, EK-GRK]
+    tags: [ek, yapım, fiilden isim, masdar, مە]
+
+  - id: EK-FI-IS
+    title: İsim fiil -ış, -iş, -uş, -üş
+    page: 51
+    scope: ek
+    strength: zorunlu
+    form: "یش ، وش"
+    examples: {alış: "آلیش", veriş: "ویریش", buluş: "بولوش", görünüş: "گورونوش", geliş: "گلیش", gidiş: "گیدیش"}
+    tags: [ek, yapım, fiilden isim]
+
+  - id: EK-SF-AN
+    title: Sıfat fiil -an, -en
+    page: 51
+    scope: ek
+    strength: zorunlu
+    form: "ان ، ن"
+    apply: "-an -> ان (ünlüden sonra یان), -en -> ن (kapalı hecede he yok)."
+    examples: {yazan: "یازان", bakan: "باقان", çizen: "چیزن", giren: "گیرن", başlayan: "باشلایان", "inleyen": "ایڭلەین"}
+    tags: [ek, yapım, sıfat fiil]
+
+  - id: EK-SF-ASI
+    title: Sıfat fiil -ası, -esi
+    page: 52
+    scope: ek
+    strength: zorunlu
+    form: "اسی ، ەسی"
+    examples: {"görülesi": "گورولەسی", bükülesi: "بوكولەسی", öpülesi: "أوپولەسی", okunası: "اوقوناسی", "yaşanılası": "یاشانیلاسی", yapılası: "یاپیلاسی"}
+    tags: [ek, yapım, sıfat fiil]
+
+  - id: EK-SF-MAZ
+    title: Sıfat fiil -maz, -mez
+    page: 52
+    scope: ek
+    strength: zorunlu
+    form: "ماز ، مز"
+    examples: {anlaşılmaz: "آڭلاشیلماز", yaramaz: "یاراماز", susmaz: "صوصماز", görünmez: "گورونمز", "değişmez": "دگیشمز"}
+    tags: [ek, yapım, sıfat fiil]
+
+  - id: EK-SF-R
+    title: Sıfat fiil -r (geniş zaman sıfat fiili)
+    page: 52
+    scope: ek
+    strength: zorunlu
+    form: "ر ، ار ، یر ، ور"
+    examples: {"oynar (başlık)": "اوینار", "koşar (adım)": "قوشار", "geçer (akçe)": "گچر", "katlanır (masa)": "قاتلانیر", "bilir (kişi)": "بیلیر", "görünür (ışık)": "گورونور"}
+    related: [EK-GEN]
+    tags: [ek, yapım, sıfat fiil]
+
+  - id: EK-SF-DIK
+    title: Sıfat fiil -dık, -dik, -duk, -dük
+    page: 52
+    scope: ek
+    strength: zorunlu
+    form: "دق ، دك"
+    rule: "Bu ek sesli harf ile başlayan bir ek almaya devam ettiğinde, Türkçe imlâ kaideleri gereği yumuşayan sondaki harfleri kef ise kâf-ı yâyî, kaf ise gayın olarak yazılır."
+    examples: {tanıdık: "طانیدق", duyduk: "دویدق", bilindik: "بیلیندك", "aranmadık": "آرانمدق", "çözülmedik": "چوزولمدك", görmedik: "گورمدك", sattık: "صاتدق", sattığı: "صاتدیغی", güldük: "گولدك", güldüğü: "گولدیگی", düştük: "دوشدك", düştüğü: "دوشدیگی"}
+    related: [EE-05, EE-02]
+    tags: [ek, yapım, sıfat fiil, دق, دك]
+
+  - id: EK-SF-ACK
+    title: Sıfat fiil -acak, -ecek
+    page: 52
+    scope: ek
+    strength: zorunlu
+    form: "اجق ، ەجك"
+    examples: {açılacak: "آچیلاجق", aranacak: "آراناجق", duyulacak: "دویولاجق", görülecek: "گورولەجك", bilinecek: "بیلینەجك", sürülecek: "سورولەجك"}
+    related: [EK-ACK, EE-05]
+    tags: [ek, yapım, sıfat fiil]
+
+  - id: EK-SF-MIS
+    title: Sıfat fiil -mış
+    page: 52
+    scope: ek
+    strength: zorunlu
+    form: "مش"
+    examples: {"adanmış": "آدانمش", eskimiş: "اسكیمش", ölmüş: "ئولمش", susmuş: "صوصمش", dolmuş: "طولمش", geçmiş: "گچمش"}
+    tags: [ek, yapım, sıfat fiil]
+
+  - id: EK-ZF
+    title: Zarf fiil ekleri
+    page: [52, 53]
+    scope: ek
+    strength: zorunlu
+    form: "ارق/ەرك ، وب ، دقجە/دكجە ، نجە ، مقدنسە/مكدنسە ، كن ، مدن ، مقسزین/مكسزین ، دی...الی/ەلی"
+    apply: "Her ekin kalıp yazımını kullan. -ıp/-ip/-up/-üp her zaman وب; -madan/-meden her zaman مدن (elif/he yok)."
+    examples:
+      arak: {bakarak: "باقارق", ararak: "آرارق", tutarak: "طوتارق", tüterek: "توتەرك", bükerek: "بوكەرك", vererek: "ویرەرك"}
+      ip: {inanıp: "اینانوب", sevip: "سووب", kavuşup: "قاووشوب", görüp: "گوروب", kalıp: "قالوب", dikilip: "دیكیلوب"}
+      dikca: {yazdıkça: "یازدقجە", dinledikçe: "دیڭلەدكجە", okudukça: "اوقودقجە", düşündükçe: "دوشوندكجە", koştukça: "قوشدقجە", çektikçe: "چكدكجە"}
+      ince: {açınca: "آچنجە", yeşerince: "یشرنجە", solunca: "صولنجە", ölünce: "ئولنجە", şaşırınca: "شاشیرنجە", görünce: "گورنجە"}
+      maktansa: {susmaktansa: "صوصمقدنسە", sormaktansa: "صورمقدنسە", oynamaktansa: "اوینامقدنسە", bilmektense: "بیلمكدنسە", gezmektense: "گزمكدنسە", gülmektense: "گولمكدنسە"}
+      ken: {yüzerken: "یوزركن", ağlıyorken: "آغلایوركن", sormuşken: "صورمشكن", bakarken: "باقاركن", "gülmüşken": "كولمشكن", "fısıldayacakken": "فیصیلدایاجقكن"}
+      madan: {okumadan: "اوقومدن", yazmadan: "یازمدن", tanışmadan: "طانیشمدن", yüzmeden: "یوزمدن", dinlenmeden: "دیڭلنمدن", gizlenmeden: "كیزلنمدن"}
+      maksizin: {yıkmaksızın: "ییقمقسزین", çıkmaksızın: "چیقمقسزین", sormaksızın: "صورمقسزین", girmeksizin: "گیرمكسزین", görmeksizin: "گورمكسزین", inmeksizin: "اینمكسزین"}
+      di_ali: {"aldı alalı": "آلدی آلالی", "okudu okuyalı": "اوقودی اوقویالی", "uçtu uçalı": "اوچدی اوچالی", "gördü göreli": "گوردی گورەلی", "bildi bileli": "بیلدی بیلەلی", "yüzdü yüzeli": "یوزدی یوزەلی"}
+    tags: [ek, yapım, zarf fiil]
+
+  - id: EK-FI-DIGER
+    title: Diğer fiilden isim yapan ekler
+    page: [53, 54]
+    scope: ek
+    strength: zorunlu
+    form: "غان/گن/قان/كن ، غی/گی/قی/كی/غو/گو/قو/كو ، غین/گین/قین/كین/غون/گون/قون/كون ، ی/و ، یجی/وجی ، ق/ك ، م ، تی/تو"
+    apply: "Ekteki g/k sesi kalın kelimede غ / ق, ince kelimede گ / ك; ek ünlüsü ı/i -> ی, u/ü -> و."
+    examples:
+      gan: {atılgan: "آتیلغان", sürüngen: "سورونگن", çalışkan: "چالیشقان", değişken: "دگیشكن", kaygan: "قایغان", "yalıtkan": "یالیتقان"}
+      gı: {tutku: "طوتقو", bitki: "بیتكی", atkı: "آتقی", görgü: "گورگو", sorgu: "صورغو", vergi: "ویرگی", algı: "آلغی"}
+      gın: {tutkun: "طوتقون", bitkin: "بیتكین", yatkın: "یاتقین", üzgün: "اوزگون", olgun: "اولغون", bezgin: "بزگین", dalgın: "طالغین"}
+      ı: {anı: "آڭی", bildiri: "بیلدیری", doğu: "طوغو", örtü: "اورتو", başarı: "باشاری", korku: "قورقو"}
+      ıcı: {üzücü: "اوزوجی / اوزیجی", boğucu: "بوغوجی / بوغیجی", çekici: "چكیجی", yazıcı: "یازیجی"}
+      k: {tarak: "طاراق", dilek: "دیلك", açık: "آچیق", kesik: "كسیك", bozuk: "بوزوق", "göçük": "گوچوك"}
+      m: {öğretim: "اوگرتیم", ölüm: "ئولوم", doğum: "طوغوم", bilim: "بیلیم", alım: "آلیم", tanım: "طانیم"}
+      tı: {belirti: "بلیرتی", karartı: "قارارتی", görüntü: "گورونتو", alıntı: "آلینتی", "ürperti": "اورپرتی", "doğrultu": "طوغرولتو"}
+    tags: [ek, yapım, fiilden isim]
+
+  - id: EK-SAY
+    title: Sayı sıfatı ekleri (derece, üleştirme)
+    page: 54
+    scope: ek
+    strength: zorunlu
+    form: "نجی ; ر ، شر"
+    rule: "Derece sayı sıfatları -ncı (نجی) ile yazılır. Sesli harfle biten rakam isimleri derece sayı sıfat eki aldığında sondaki ye harfi düşer. Üleştirme sayı sıfatları -er, -ar, -şer, -şar (ر، شر) ile yazılır."
+    apply: "Sayı (KLS-01 yazımıyla) + نجی; ی ile biten sayının ی'si düşer (ایكی -> ایكنجی). Üleştirme: ünsüzden sonra ر, ünlüden sonra شر."
+    examples:
+      derece: {birinci: "برنجی", ikinci: "ایكنجی", üçüncü: "اوچنجی", beşinci: "بشنجی", yedinci: "یدنجی", dokuzuncu: "طقوزنجی"}
+      ulestirme: {birer: "برر", üçer: "اوچر", yedişer: "یدیشر", altışar: "آلتیشر", kırkar: "قرقر", "dört yüzer": "درت یوزر", biner: "بیڭر"}
+    related: [KLS-01]
+    tags: [ek, sayı]
+
+# =====================================================================
+# FİİL ÇEKİM TABLOLARI (s.55–60)
+#   Kitap bu sayfalarda yalnızca tablo verir, metin kuralı yoktur.
+#   paradigm: her satır 6 şahıs = [1t, 2t, 3t, 1ç, 2ç, 3ç]
+#   3ç_alt: 3. çoğulun kitapta ayrıca verilen ikinci biçimi (-lardı, -larmış, -larsa)
+#   note alanındaki gözlemler tablolardan çıkarılmıştır; kitapta kural olarak yazmaz.
+# =====================================================================
+  - id: CEK-00
+    title: Çekim tablolarından çıkan ek-fiil (birleşik zaman) kalıpları
+    page: [55, 56, 57, 58, 59]
+    scope: ek
+    strength: zorunlu
+    rule: "Kitap s.55–59'da yazmak fiilini bütün zaman ve kiplerde yalın, hikâye, rivayet ve şart birleşik çekimleriyle tablo hâlinde verir."
+    apply: >
+      Hikâye (-idi): ünsüzden sonra دی (یازمشدم، یازاجقدم); ا veya ە'den sonra یدی (یازایدم، یازسەیدم); ی'den sonra دی (یازملیدم، اییدم).
+      Rivayet (-imiş): ünsüzden sonra مش (یازارمشم); ا veya ە'den sonra یمش (یازایمشم، یازسەیمشم); ی'den sonra مش (یازملیمشم).
+      Şart (-ise): سە (یازارسەم، یازملیسەم).
+      3. çoğulun ikinci biçimi: ...لردی، ...لرمش، ...لرسە (یازمشلردی).
+      Hikâye 1. çoğul: kalın kelimede دق, ince kelimede دك (یازدیدق / اییدك).
+    note: "Bu 'apply' metni tablolardaki örneklerden çıkarılmış bir özettir (kitapta yazılı kural değildir)."
+    related: [EE-03, EK-DI, EK-MIS, EK-SRT, YE-03]
+    tags: [ek, ek fiil, hikâye, rivayet, şart, birleşik zaman]
+
+  - id: CEK-DI
+    title: Çekim tablosu — di'li (görülen) geçmiş zaman
+    page: 55
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazdım, yazdın, yazdı, yazdık, yazdınız, yazdılar]
+      yalın: [یازدم, یازدڭ, یازدی, یازدق, یازدیڭز, یازدیلر]
+      hikaye: [یازدیدم, یازدیدڭ, یازدیدی, یازدیدق, یازدیدیڭز, یازدیدیلر]
+      rivayet: yok
+      sart: [یازدیسەم, یازدیسەڭ, یازدیسە, یازدیسەق, یازدیسەڭز, یازدیسەلر]
+    related: [EK-DI, EE-02]
+    tags: [ek, çekim tablosu, geçmiş zaman, دی]
+
+  - id: CEK-MIS
+    title: Çekim tablosu — miş'li (öğrenilen) geçmiş zaman
+    page: 55
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazmışım, yazmışsın, yazmış, yazmışız, yazmışsınız, yazmışlar]
+      yalın: [یازمشم, یازمشسڭ, یازمش, یازمشز, یازمشسڭز, یازمشلر]
+      hikaye: [یازمشدم, یازمشدڭ, یازمشدی, یازمشدق, یازمشدیڭز, یازمشدیلر]
+      hikaye_3ç_alt: یازمشلردی
+      rivayet: [یازمشمشم, یازمشمشسڭ, یازمشمش, یازمشمشز, یازمشمشسڭز, یازمشمشلر]
+      rivayet_3ç_alt: یازمشلرمش
+      sart: [یازمشسەم, یازمشسەڭ, یازمشسە, یازمشسەق, یازمشسەڭز, یازمشسەلر]
+      sart_3ç_alt: یازمشلرسە
+    note: "yazmıştım -> یازمشدم: ek-fiilin t sesi de د ile yazılmış."
+    related: [EK-MIS, CEK-00]
+    tags: [ek, çekim tablosu, geçmiş zaman, مش]
+
+  - id: CEK-SIM
+    title: Çekim tablosu — şimdiki zaman
+    page: 56
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazıyorum, yazıyorsun, yazıyor, yazıyoruz, yazıyorsunuz, yazıyorlar]
+      yalın: [یازییورم, یازییورسڭ, یازییور, یازییورز, یازییورسڭز, یازییورلر]
+      hikaye: [یازییوردم, یازییوردڭ, یازییوردی, یازییوردق, یازییوردیڭز, یازییوردیلر]
+      hikaye_3ç_alt: یازییورلردی
+      rivayet: [یازییورمشم, یازییورمشسڭ, یازییورمش, یازییورمشز, یازییورمشسڭز, یازییورمشلر]
+      rivayet_3ç_alt: یازییورلرمش
+      sart: [یازییورسەم, یازییورسەڭ, یازییورسە, یازییورسەق, یازییورسەڭز, یازییورسەلر]
+      sart_3ç_alt: یازییورلرسە
+    related: [EK-SIM, CEK-00]
+    tags: [ek, çekim tablosu, şimdiki zaman, یور]
+
+  - id: CEK-ACK
+    title: Çekim tablosu — gelecek zaman
+    page: 56
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazacağım, yazacaksın, yazacak, yazacağız, yazacaksınız, yazacaklar]
+      yalın: [یازاجغم, یازاجقسڭ, یازاجق, یازاجغز, یازاجقسڭز, یازاجقلر]
+      hikaye: [یازاجقدم, یازاجقدڭ, یازاجقدی, یازاجقدق, یازاجقدیڭز, یازاجقدیلر]
+      hikaye_3ç_alt: یازاجقلردی
+      rivayet: [یازاجقمشم, یازاجقمشسڭ, یازاجقمش, یازاجقمشز, یازاجقمشسڭز, یازاجقمشلر]
+      rivayet_3ç_alt: یازاجقلرمش
+      sart: [یازاجقسەم, یازاجقسەڭ, یازاجقسە, یازاجقسەق, یازاجقسەڭز, یازاجقسەلر]
+      sart_3ç_alt: یازاجقلرسە
+    note: "Ünlü ile başlayan şahıs ekinden önce ق -> غ (یازاجغم، یازاجغز); ünsüzle başlayanlarda ق kalır (EE-05)."
+    related: [EK-ACK, EE-05, CEK-00]
+    tags: [ek, çekim tablosu, gelecek zaman]
+
+  - id: CEK-GEN
+    title: Çekim tablosu — geniş zaman
+    page: 57
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazarım, yazarsın, yazar, yazarız, yazarsınız, yazarlar]
+      yalın: [یازارم, یازارسڭ, یازار, یازارز, یازارسڭز, یازارلر]
+      hikaye: [یازاردم, یازاردڭ, یازاردی, یازاردق, یازاردیڭز, یازاردیلر]
+      hikaye_3ç_alt: یازارلردی
+      rivayet: [یازارمشم, یازارمشسڭ, یازارمش, یازارمشز, یازارمشسڭز, یازارمشلر]
+      rivayet_3ç_alt: یازارلرمش
+      sart: [یازارسەم, یازارسەڭ, یازارسە, یازارسەق, یازارسەڭز, یازارسەلر]
+      sart_3ç_alt: یازارلرسە
+    related: [EK-GEN, CEK-00]
+    tags: [ek, çekim tablosu, geniş zaman]
+
+  - id: CEK-SRT
+    title: Çekim tablosu — şart kipi
+    page: 57
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazsam, yazsan, yazsa, yazsak, yazsanız, yazsalar]
+      yalın: [یازسەم, یازسەڭ, یازسە, یازسەق, یازسەڭز, یازسەلر]
+      hikaye: [یازسەیدم, یازسەیدڭ, یازسەیدی, یازسەیدق, یازسەیدیڭز, یازسەیدیلر]
+      hikaye_3ç_alt: یازسەلردی
+      rivayet: [یازسەیمشم, یازسەیمشسڭ, یازسەیمش, یازسەیمشز, یازسەیمشسڭز, یازسەیمشلر]
+      rivayet_3ç_alt: یازسەلرمش
+      sart: yok
+    note: "ە'den sonra hikâye ve rivayet ek-fiili kaynaştırma ی ile: یازسەیدم، یازسەیمشم. 1. çoğulda ە kalır ve ق yazılır (یازسەق)."
+    related: [EK-SRT, CEK-00]
+    tags: [ek, çekim tablosu, şart]
+
+  - id: CEK-IST
+    title: Çekim tablosu — istek kipi
+    page: 58
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazayım, yazasın, yaza, yazalım, yazasınız, yazalar]
+      yalın: [یازایم, یازاسڭ, یازا, یازالم, یازاسڭز, یازالر]
+      hikaye: [یازایدم, یازایدڭ, یازایدی, یازایدق, یازایدیڭز, یازایدیلر]
+      hikaye_3ç_alt: یازالردی
+      rivayet: [یازایمشم, یازایمشسڭ, یازایمش, یازایمشز, یازایمشسڭز, یازایمشلر]
+      rivayet_3ç_alt: یازالرمش
+      sart: yok
+    note: "İstek eki ا olarak yazılmış ve 1. tekil -yım, -ayım -> یم (یازایم); 1. çoğul -alım -> لم (یازالم)."
+    related: [EK-IST, CEK-00]
+    tags: [ek, çekim tablosu, istek]
+
+  - id: CEK-GRK
+    title: Çekim tablosu — gereklilik kipi
+    page: 58
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [yazmalıyım, yazmalısın, yazmalı, yazmalıyız, yazmalısınız, yazmalılar]
+      yalın: [یازملی‌یم, یازملیسڭ, یازملی, یازملی‌یز, یازملیسڭز, یازملیلر]
+      hikaye: [یازملیدم, یازملیدڭ, یازملیدی, یازملیدق, یازملیدیڭز, یازملیدیلر]
+      hikaye_3ç_alt: یازملیلردی
+      rivayet: [یازملیمشم, یازملیمشسڭ, یازملیمش, یازملیمشز, یازملیمشسڭز, یازملیمشلر]
+      rivayet_3ç_alt: یازملیلرمش
+      sart: [یازملیسەم, یازملیسەڭ, یازملیسە, یازملیسەق, یازملیسەڭز, یازملیسەلر]
+      sart_3ç_alt: یازملیلرسە
+    note: >
+      ی ile başlayan şahıs eki ayrı (یازملی‌یم، یازملی‌یز; EK-GRK). Kitapta bu iki hücrede ayrılık açıkça görünüyor ama ayrılığın ZWNJ mi boşluk mu olduğu
+      el yazısından anlaşılamaz; değerlendirmede ZWNJ (U+200C) ile U+200A eşdeğer sayılır. Hikâye ve rivayette ek-fiil ayrı ی almadan bitişik: یازملیدم، یازملیمشم.
+    related: [EK-GRK, YE-03, CEK-00]
+    tags: [ek, çekim tablosu, gereklilik]
+
+  - id: CEK-EMR
+    title: Çekim tablosu — emir kipi
+    page: 59
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: ["—", yaz, yazsın, "—", "yazın - yazınız", yazsınlar]
+      yalın: ["—", یاز, یازسین, "—", "یازڭ - یازیڭز", یازسینلر]
+      hikaye: ["—", "—", یازسیندی, "—", "یازڭدی - یازیڭزدی", یازسینلردی]
+      rivayet: ["—", "—", یازسینمش, "—", "یازیڭمش - یازیڭزمش", یازسینلرمش]
+      sart: yok
+    related: [EK-EMR, EK-EMR-3S, EK-EMR-2P, EK-EMR-3P]
+    tags: [ek, çekim tablosu, emir]
+
+  - id: CEK-EKF
+    title: Çekim tablosu — ek fiil, basit zaman (iyi)
+    page: 59
+    scope: ek
+    strength: zorunlu
+    paradigm:
+      latin_yalın: [iyiyim, iyisin, iyi, iyiyiz, iyisiniz, iyiler]
+      yalın: [ایی‌یم, اییسڭ, ایی, ایی‌یز, اییسڭز, اییلر]
+      hikaye: [اییدم, اییدڭ, اییدی, اییدك, اییدیڭز, اییدیلر]
+      hikaye_3ç_alt: اییلردی
+      rivayet: [اییمشم, اییمشسڭ, اییمش, اییمشز, اییمشسڭز, اییمشلر]
+      rivayet_3ç_alt: اییلرمش
+      sart: [اییسەم, اییسەڭ, اییسە, اییسەك, اییسەڭز, اییسەلر]
+      sart_3ç_alt: اییلرسە
+    note: >
+      İsimlere gelen ek fiil (-im, -sin, -dir, -idi, -imiş, -ise) bu tabloda gösterilir. ی ile biten isimde ی ile başlayan şahıs eki ayrı yazılır
+      (ایی‌یم; YE-03 ve EE-03 ile uyumlu); idi, imiş, ise ise bitişik ve baştaki ای düşer (اییدم، اییمشم، اییسەم).
+      İnce kelimede 1. çoğul دك / سەك (اییدك، اییسەك). 'iyi' kelimesinin yazımı ایی olarak verilmiş.
+    related: [EE-03, YE-03, CEK-00, EK-FF-DIR]
+    tags: [ek, çekim tablosu, ek fiil, bildirme]
+
+  - id: CEK-BRL
+    title: Kurallı birleşik fiiller
+    page: 60
+    scope: ek
+    strength: zorunlu
+    rule: "Kitap kurallı birleşik fiilleri di'li geçmiş zamanda çekimli olarak tablo hâlinde verir: yeterlik (-abilmek, -ebilmek), tezlik (-ıvermek, -ivermek, -uvermek, -üvermek), süreklilik (-adurmak, -edurmak; -akoymak, -ekoymak; -akalmak, -ekalmak; -agelmek, -egelmek) ve yaklaşma (-ayazmak, -eyazmak)."
+    apply: >
+      Bitişik yaz. Birinci fiil kökü + bağlayıcı ünlü (ا / ە / ی) + ikinci fiilin kendi kök yazımı (بیل، ویر، طور، قوی، قال، گل، یاز).
+      İkinci fiil kökü değişmez: durmak'ın ط'si korunur (یازاطوردم). Son ekin kalın/ince seçimi ikinci fiile göre yapılır (یازابیلدك، باقاقالدق).
+    paradigm:
+      yeterlik_yazabilmek: [یازابیلدم, یازابیلدڭ, یازابیلدی, یازابیلدك, یازابیلدیڭز, یازابیلدیلر]
+      tezlik_gelivermek: [گلیویردم, گلیویردڭ, گلیویردی, گلیویردك, گلیویردیڭز, گلیویردیلر]
+      sureklilik_yazadurmak: [یازاطوردم, یازاطوردڭ, یازاطوردی, یازاطوردق, یازاطوردیڭز, یازاطوردیلر]
+      sureklilik_yapakoymak: [یاپاقویدم, یاپاقویدڭ, یاپاقویدی, یاپاقویدق, یاپاقویدیڭز, یاپاقویدیلر]
+      sureklilik_bakakalmak: [باقاقالدم, باقاقالدڭ, باقاقالدی, باقاقالدق, باقاقالدیڭز, باقاقالدیلر]
+      sureklilik_çıkagelmek: [چیقاگلدم, چیقاگلدڭ, چیقاگلدی, چیقاگلدك, چیقاگلدیڭز, چیقاگلدیلر]
+      yaklasma_yazayazmak: [یازایازدم, یازایازدڭ, یازایازدی, یازایازدق, یازایازدیڭز, یازایازدیلر]
+    related: [EK-YTR, KE-04, CEK-DI]
+    tags: [ek, birleşik fiil, yeterlik, tezlik, süreklilik, yaklaşma]
+
+# =====================================================================
+# TAMAMLAYICI İMLÂ KAİDELERİ (s.63–66)
+#   Bölüm başlığı s.61–62'de olmalı (fotoğraflarda yok); başlık adı kitabın
+#   s.69–72'deki "Tamamlayıcı imlâ kaideleri (bkz: s.65)" atıflarından alındı.
+#   Bu bölümün bir kısmı KE-*/EE-* kurallarını tekrar eder; tekrarlarda yeni
+#   örnekler buraya eklendi ve "related" ile bağlandı.
+# =====================================================================
+  - id: TMK-01
+    title: İsimlerin yalın hâli ve fiillerin emir kipleri ek alımında bozulmaz
+    page: 63
+    scope: ek
+    strength: zorunlu
+    rule: >
+      İsimlerin yalın hâli ve fiillerin emir kipleri ek alımında bozulmazlar. Kapalı hece ile biten isimler ek almaya devam ettiğinde
+      son hecesi açık heceye dönüşse de yazarken kelimenin yalın hâli bozulmaz ve herhangi bir okutucu almaz. Son harfi sert ünsüz ise yumuşama olur.
+      Türkçede iki heceli olan ve ikinci hecesinde ı, i, u, ü sesleri bulunan kimi sözcüklere ünlü ile başlayan bir ek geldiğinde sözcüğün ikinci hecesindeki sesliler düşer (ünlü düşmesi).
+    apply: "KE-01, KE-02, KE-03, KE-04 ile aynı."
+    examples:
+      kok_korunur: {herkes: "هركس", herkesi: "هركسی", temel: "تمل", temelin: "تملڭ", bekle: "بكلە", bekleyor: "بكلەیور", destek: "دستك", desteğinde: "دستگندە", istek: "ایستك", isteğiniz: "ایستگڭز", gelecek: "گلەجك", geleceğe: "گلەجگە", git: "گیت", gidiyor: "گیدییور"}
+      unlu_dusmesi: {omuz: "اوموز", omzu: "اومزی", burun: "بورون", burnu: "بورنی", ağız: "آغیز", ağzı: "آغزی", bağır: "باغیر", bağrı: "باغری", oğul: "اوغول", oğlu: "اوغلی", karın: "قارین", karnı: "قارنی", alın: "آلین", alnı: "آلنی"}
+    related: [KE-01, KE-02, KE-03, KE-04]
+    tags: [kök, ek, ünlü düşmesi, yumuşama]
+
+  - id: TMK-02
+    title: İsimden türetilen fiilde isim sonundaki he korunur
+    page: 63
+    scope: ek
+    strength: zorunlu
+    rule: "İsimlerin sonundaki a sesleri istisnalar hariç he okutucusu ile yazılır. İsimlerden türetilen fiillerin yazımında bu he okutucusu muhafaza edilir."
+    apply: "İsim (… ە) + -la/-laş: isim kökünün ە'si kalır, fiil ekinin a'sı ا olur."
+    examples: {ortalamak: "اورتەلامق", parçalamak: "پارچەلامق", baltalamak: "بالطەلامق", başkalaşmak: "باشقەلاشمق", yakalamak: "یاقەلامق", sıralamak: "صیرەلامق", çapalamak: "چاپەلامق"}
+    related: [YP-01, HE-03]
+    tags: [ek, a, ە, ا, yapım, isimden fiil]
+
+  - id: TMK-03
+    title: Fiilden türetilen isimlerde a sesi
+    page: 63
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Türkçede fiillerden isim de türetilebilir (bul'dan -masdar ma'nâsındaki- bulma, bulmaca gibi). Bir fiil kökünden türetilen isimlerin sonundaki
+      açık hecelerdeki a sesleri, bu kelimeler artık fiil vasfını kaybederek birer isim hâline döndüklerinden bu kaideden hariçtir; yani fiil kökü hariç
+      he okutucusu ile yazılırlar. Kapalı hecelerdeki a seslerinin ise -isim de olsalar- her hâlükârda elif okutucusu ile yazılacağı dikkatlerden kaçırılmamalıdır (kork-korkak, utan-utangaç gibi).
+    apply: "Fiil kökü aynen kalır. Türemiş ismin açık hecedeki a'sı -> ە (بولمەجە); kapalı hecedeki a'sı -> ا (قورقاق، اوتانغاچ)."
+    examples: {bul: "بول", bulmaca: "بولمەجە", at: "آت", atmaca: "آتمەجە", kork: "قورق", korkak: "قورقاق", utan: "اوتان", utangaç: "اوتانغاچ"}
+    related: [YP-02, HE-03, EK-FI-MA]
+    tags: [ek, a, ە, ا, yapım, fiilden isim]
+
+  - id: TMK-04
+    title: Emir kipinin olumsuzu
+    page: 63
+    scope: ek
+    strength: zorunlu
+    form: "ما ، مە"
+    rule: "Emir kipinin olumsuzu ikinci tekil şahıslarda kalın seslilerde (ما), ince seslilerde ise (مە) ilâvesiyle yapılır."
+    examples:
+      kalin: {yapma: "یاپما", bakma: "باقما", arama: "آراما", "yamama": "یامەما", kaçma: "قاچما", sorma: "صورما", yazma: "یازما"}
+      ince: {verme: "ویرمە", silme: "سیلمە", girme: "گیرمە", çizme: "چیزمە", inceleme: "اینجەلەمە", üzülme: "أوزولمە", "gerileme": "گریلەمە"}
+    related: [TMK-07, EK-FI-MA]
+    tags: [ek, olumsuzluk, emir, ما, مە]
+
+  - id: TMK-05
+    title: Olumsuzluk eki üzerine ek gelince okutucunun düşmesi
+    page: 64
+    scope: ek
+    strength: isteğe bağlı
+    rule: "Nehiy yapısı üzerine ek alımı devâm ettiğinde, gerek elif gerekse he okutucularının tamamen terk edildiği durumlar da vardır."
+    examples: {bakmadı: "باقمدی", gelmeyecek: "گلمیەجك", bulmayan: "بولمیان", vermedin: "ویرمدڭ", olmayacak: "اولمیاجق", çizmedikçe: "چیزمدكجە"}
+    related: [EE-04, TMK-06]
+    tags: [ek, olumsuzluk, ا, ە]
+
+  - id: TMK-06
+    title: Olumsuzluk eki + mim ile başlayan ek
+    page: 64
+    scope: ek
+    strength: zorunlu
+    rule: "(ما) (مە) olumsuzluk eki üzerine mim harfi ile başlayan bir ek geldiğinde olumsuzluk ekindeki he veya elif terk edilmez. Fakat birinci tekil şahıs eki (م) gelirse he okutucusu terk edilebilir."
+    examples: {içmemek: "ایچمەمك", gelmemişler: "گلمەمشلر", "vermemesi": "ویرمەمسی", yapmamaları: "یاپماملری", olmaması: "اولمامسی", bilmemeli: "بیلمەملی", yapmamak: "یاپمامق"}
+    related: [TMK-05, EK-GEN-NEG, EK-MIS]
+    tags: [ek, olumsuzluk, م]
+
+  - id: TMK-07
+    title: Hafifleştirilmiş masdar (مە) ile nehiy (ما) ayrımı
+    page: 64
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Hafifleştirilmiş masdarlar he okutucusu ile yazılır. Sonu a seslisi ile biten nehiyler ise elif okutucusuyla yazılırlar. Böylelikle aynı sesliyle biten
+      masdarlarla nehiyler arasında yazı dilindeki lafız benzerliğinden kaynaklanan muhtemel karışıklık Osmanlıcada önlenmiş olmaktadır.
+    apply: "İsim olan -ma -> مە; emir olumsuzu -ma -> ما."
+    examples:
+      masdar: {danışma: "دانیشمە", okuma: "اوقومە", yazma: "یازمە", çatma: "چاتمە", basma: "باصمە", "kaplama": "قاپلامە"}
+      nehiy: {"danışma": "دانیشما", "okuma": "اوقوما", "yazma": "یازما", "çatma": "چاتما", "basma": "باصما", "kaplama": "قاپلاما"}
+    related: [EK-FI-MA, TMK-04]
+    tags: [ek, masdar, olumsuzluk, مە, ما]
+
+  - id: TMK-08
+    title: Masdar + ayrılma (مەدن) ile zarf fiil -madan (مدن) ayrımı
+    page: 64
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Hafifleştirilmiş masdar eki (مە) her hâlükârda he okutucusu ile yazılır. Bu masdar yapısı üzerine ayrılma hâli eki (دن) getirildiğinde herhangi bir değişikliğe uğramaz.
+      Olumsuzluk ifade eden benzer yapıdaki zarf fiil eki ise (مدن) şeklinde yazılır. Mesela, masdar kullanımı ile 'yüzmeden geliyorum' yazan kişinin 'yüzme' fiilini
+      gerçekleştirerek geldiği ifade edilmektedir. Zarf fiil ekiyle yazımında ise, olumsuzluk ifade eden klişe yazım ile 'yüzmeye gittim ama yüzmedim' manası ifade edilmiş olmaktadır.
+    apply: "'yüzmeden (=yüzmekten)' -> یوزمەدن ; 'yüzmeden (=yüzmeksizin)' -> یوزمدن. Karar anlama göre verilir."
+    examples:
+      masdar_dan: {yüzmeden: "یوزمەدن", vermeden: "ویرمەدن", gezmeden: "گزمەدن", incelemeden: "اینجەلەمەدن", girmeden: "گیرمەدن", inmeden: "اینمەدن"}
+      zarf_fiil: {yüzmeden: "یوزمدن", vermeden: "ویرمدن", gezmeden: "گزمدن", incelemeden: "اینجەلەمدن", girmeden: "گیرمدن", inmeden: "اینمدن"}
+    related: [EK-ZF, EK-FI-MA, EK-AYR]
+    tags: [ek, masdar, zarf fiil, مەدن, مدن]
+
+  - id: TMK-09
+    title: Pekiştirmeler, birleşik isimler ve yardımcı fiilli kelimeler ayrı yazılır
+    page: 64
+    scope: kök
+    strength: zorunlu
+    rule: "Günümüz imlâsında bitişik yazılan birleşik isimler, pekiştirmeler ve yardımcı fiil alan kelimeler ayrı yazılır. Pekiştirmeler ve birleşik kelimeler her ne kadar ayrı yazılsalar da anlam bütünlüğünü sağlamak için birbirine yakın yazmaya dikkat edilir."
+    apply: "sapsarı -> صاپ صاری ; aşçıbaşı -> آشجی باشی ; keşfetmek -> كشف ایتمك (yardımcı fiil ایتمك / ایلەمك ayrı)."
+    examples:
+      pekistirme: {sapsarı: "صاپ صاری", tertemiz: "تر تمیز", sımsıcak: "صیم صیجاق", kupkuru: "قوپ قورو", sopsoğuk: "صوپ صوغوق", kaskatı: "قاص قاتی"}
+      birlesik_isim: {aşçıbaşı: "آشجی باشی", hanımeli: "خانم الی", sivrisinek: "سیوری سینك", "buzdolabı": "بوز طولابی", çörekotu: "چورك اوتی", başçavuş: "باش چاووش"}
+      yardimci_fiil: {keşfetmek: "كشف ایتمك", zikretmek: "ذكر ایتمك", zannetmek: "ظن ایتمك", "farketmek": "فرق ایتمك", halletmek: "حل ایتمك", "şükreylemek": "شكر ایلەمك"}
+    note: "Bu kural kelime sınırını değiştirir: değerlendirmede Latin tek kelime -> Osmanlıca iki kelime olabilir."
+    related: [TMK-10]
+    tags: [birleşik kelime, pekiştirme, yardımcı fiil, boşluk]
+
+  - id: TMK-10
+    title: Arapça ve Farsça kelimeler + Türkçe ekler
+    page: 65
+    scope: köken
+    strength: zorunlu
+    rule: "Arapça ve Farsça kelimelerin aslî yapısı her durumda muhâfaza edilir, bu kelimelere ilâve edilen ekler ise Türkçe imlâ kaidelerine ve kendi klişeleşmiş şekillerine göre yazılır."
+    apply: "Kök sözlükteki gibi (ör. خواجە، معلم); ekler bu dosyadaki EK-* kalıplarıyla."
+    examples: {hocamız: "خواجەمز", "mübareği": "مباركی", muallimlerimiz: "معلملریمز", meyveli: "میوەلی", "maniler": "مانعلر", "dürüstçe": "درستجە", "âşıka": "عاشقە"}
+    related: [TRO-00, ORG-01]
+    tags: [köken, Arapça, Farsça, ek]
+
+  - id: TMK-11
+    title: Diğer yabancı kelimeler telaffuza göre
+    page: 65
+    scope: köken
+    strength: zorunlu
+    rule: "Diğer yabancı kelimeler ise Türkçe imlâ kaidelerine göre, telaffuz edildikleri şekilde yazılırlar."
+    examples: {"Edward": "أدوارد", "profesör": "پروفسور", "Bismarck": "بیسمارق", "Einstein": "آینشتاین", "Carlyle": "قارلایل"}
+    related: [TRO-00, ORG-B6]
+    tags: [köken, batı, yabancı]
+
+  - id: TMK-12
+    title: Yabancı kelimelerde yan yana iki ünlü — tekne dişi üzerinde hemze
+    page: 65
+    scope: köken
+    strength: zorunlu
+    rule: "Yabancı dillerden lisanımıza giren, orta hecelerinde iki ünlünün yan yana bulunduğu bazı kelimeler tekne dişi üzerinde hemze ile yazılır."
+    apply: "İki ünlü arasındaki geçişte ikinci ünlü ئ ile başlar: te-o -> تئو, ze-o -> زوئو, e-o -> ەئو."
+    examples: {teori: "تئوری", zooloji: "زوئولوژی", silüet: "سیلوئت", pedientolog: "پدیئنتولوغ", arkeoloji: "آركەئولوژی", meteor: "متەئور", geometri: "گئومتری"}
+    related: [TMK-11, ORG-B5]
+    tags: [köken, batı, hemze, ئ, sesli]
+
+  - id: TMK-13
+    title: Soru eki ve bağlaç ki bitişik, 'dahi' anlamındaki de ayrı
+    page: 65
+    scope: ek
+    strength: zorunlu
+    rule: >
+      Günümüz imlâsında ayrı yazılmakta olan soru ekleri ile 'ki' bağlacı Osmanlıcada bitişik yazılırlar. Zira bağlaç olan 'ki', zâten he okutucusu ile yazıldığından
+      diğerinden farklı olup karışma ihtimali yoktur. Ancak 'dahi' anlamına gelen 'de' Osmanlıcada ayrı yazılır.
+    apply: "soru می -> bitişik ; bağlaç كە -> bitişik ; dahi anlamında de/da -> ayrı kelime دە."
+    examples:
+      soru: {"seni mi": "سنیمی", "o mu": "اومی", "gözlü mü": "گوزلیمی", "öldü mü": "ئولدیمی", "bulsun mu": "بولسونمی", "çocuk mu": "چوجقمی", "bu mu": "بومی"}
+      ki: {"sil ki": "سیلكە", "ver ki": "ویركە", "çık ki": "چیقكە", "gel ki": "گلكە", "bil ki": "بیلكە", "sus ki": "صوصكە", "de ki": "دیكە"}
+      dahi_de: {"sen de": "سن دە", "işte de": "ایشدە دە", "evde de": "أودە دە", "ağladık da": "آغلادق دە", "iyi de": "ایی دە", "öyle de": "اویلە دە", "ben de": "بن دە"}
+    note: "'da/de' bağlacı kalın kelimeden sonra da دە ile yazılmış (آغلادق دە)."
+    related: [EK-SOR, EK-KI2]
+    tags: [ek, soru, ki, de, bitişik, ayrı, boşluk]
+
+  - id: TMK-14
+    title: Ek-ek birleşimi kurallarının tekrarı (s.65–66)
+    page: [65, 66]
+    scope: ek
+    strength: zorunlu
+    rule: >
+      (2) Tamlama veya mülkiyet ifâde eden her türlü -ı, -i ve -sı, -si eklerindeki okutucu ye harfleri kelimenin bu eki takiben bir hâl eki alması hâlinde düşer.
+      (3) Bir kelime bildirme eki (در) aldığında, bu bir hâl eki olmadığından okutucu ye harfi düşmez.
+      (4) Kendinden sonraki harflere birleşmeyen harfler ek aldıklarında içinde bulunduğu hece açık hece ise okutucu ye alır; kapalı hece ise okutucu ye almaz.
+      (5) Vasıta hâli eki -ile ve ek fiiller -ise, -idi, -imiş ye okutucusu ile biten bir kelimenin ardından gelir ve bitişik yazılırsa bu eklerdeki elif ve ye harfleri düşer.
+    examples:
+      hal_eki_ye_duser: {eli: "ألی", elini: "ألڭی", dedesi: "ددەسی", dedesine: "ددەسنە", başı: "باشی", başında: "باشندە", yaşı: "یاشی", yaşının: "یاشنڭ", arabası: "آرابەسی", arabasından: "آرابەسندن", çayı: "چایی", çayında: "چایندە"}
+      bildirme_ye_kalir: {başıdır: "باشیدر", birisidir: "بریسیدر", yaprağıdır: "یاپراغیدر", iyisidir: "اییسیدر", "sonudur": "صوڭیدر", üçüdür: "أوچیدر", beşidir: "بشیدر"}
+      munfasila_acik: {sözü: "سوزی", evimiz: "أویمز", adınız: "آدیڭز", gözüne: "گوزینە", kızının: "قیزینڭ", ellerini: "ألرینی"}
+      munfasila_kapali: {"sözünden": "سوزڭدن", evinde: "أوندە", adında: "آدندە", gözüm: "گوزم", "kızınla": "قیزڭلە", ellerinde: "أللرندە"}
+      munfasila_fiil: {yazdı: "یازدی", yazdın: "یازدڭ", yazdınız: "یازدیڭز", yazdık: "یازدق", yazdılar: "یازدیلر", yazdım: "یازدم", yazdıkça: "یازدقجە"}
+      ile_ise_idi_imis: {"başı ile": "باشی ایلە", başıyla: "باشیلە", "doğru ise": "طوغری ایسە", doğruysa: "طوغریسە", "birisi idi": "بریسی ایدی", birisiydi: "بریسیدی", "evi imiş": "أوی ایمش", eviymiş: "أویمش"}
+    related: [EE-01, EE-02, EE-03]
+    tags: [ek, ی, hâl eki, bildirme, munfasıla, ek fiil]
+
+  - id: TMK-15
+    title: Ses taklitleri ve nidalar
+    page: 66
+    scope: kök
+    strength: zorunlu
+    rule: "İçinde a sesi bulunan nidâlarla, ses taklitlerinde elif okutucusu kullanılır."
+    examples: {ya: "یا", aa: "آآ", ha: "ها", ay: "آی", hay: "های", ah: "آه", "hah": "هاه"}
+    tags: [a, ا, nida, ses taklidi]
+
+  - id: TMK-16
+    title: Zamir n'si normal nun ile yazılır
+    page: [69, 70, 71]
+    scope: ek
+    strength: zorunlu
+    rule: "Bir iyelik eki ile hâl eki arasına gelen kaynaştırma ünsüzüne zamir n'si denir ve normal nun suretinde yazılır."
+    apply: "3. şahıs iyeliğinden sonra hâl ekinin n'si ن (ڭ değil): söylediklerini سویلەدكلرینی, yanında یانندە, üzerine اوزرینە."
+    examples: {söylediklerini: "سویلەدكلرینی", yanındaki: "یانندەكی", üzerine: "اوزرینە"}
+    note: "Kitapta bu kural s.69–71'deki cümle tahlillerinde (Mevzuu: Kaynaştırma ünsüzü) geçer; yanlış örnekler ڭ ile yazılmıştır (سویلەدكلریڭی، یانڭدە، اوزەریڭە)."
+    related: [KE-07, KEF-04a, KEF-04c]
+    tags: [ek, n, ن, ڭ, kaynaştırma, zamir n'si]
+
+  - id: TMK-17
+    title: Birleşen harften sonra mülkiyet eki okutucu almaz
+    page: 71
+    scope: ek
+    strength: zorunlu
+    rule: "Mülkiyet eklerinden önce, kendinden sonraki harfle birleşen bir harf gelirse mülkiyet ekleri okutucu almazlar."
+    apply: "yan-ınız -> یانڭز (ن birleşen harf, ye yok). Karşılaştır: ad-ınız -> آدیڭز (د munfasıla, açık hece: ye var; EE-02)."
+    examples: {yanınız: "یانڭز", yanınızdaki: "یانڭزدەكی"}
+    note: "EE-02'deki 'örneklerden anlaşılan' notunu kitap burada açıkça kural olarak verir."
+    related: [EE-02, TMK-14]
+    tags: [ek, iyelik, ی, munfasıla]
+
+  - id: TMK-18
+    title: Kalın d için tı — u sesinde dal tercih edilir
+    page: 69
+    scope: kök
+    strength: genellikle
+    rule: "'O' sesi vurgusu, 'u' sesi vurgusundan daha kalındır. 'Tı' harfi kalın 'de' sesi ile okunuşunda bilhassa 'a ve o' seslerini verir. Hulâsa, buradaki 'u' sesi için 'dal' tercih edilmelidir."
+    apply: "Kalın d: a veya o ile -> ط (طولی، طاغ); u ile -> د (دویدیغڭز)."
+    examples: {duyduğunuz: "دویدیغڭز", dolu: "طولی"}
+    note: "TI-05'i netleştirir. TI-05 örneklerinde durak طوراق, durgun طورغون, dudak طوداق gibi u'lu kelimeler ط ile verilmişti; bu kural u için genel eğilimi belirtir."
+    related: [TI-05, TI-01]
+    tags: [d, ط, د, u, o]
+
+  - id: TMK-19
+    title: Cümle tahlillerinde ayrıca vurgulanan kurallar
+    page: [69, 70, 71, 72]
+    scope: ek
+    strength: zorunlu
+    rule: >
+      (a) Geniş zaman kipinde okunan her sesin okutucu harf ile gösterilmesi esastır (باصابیلیر، باصابیلر değil).
+      (b) -arak, -erek ekinin ikinci hecesine elif okutucusu gelmez (زیپلاتارق، زیپلاتاراق değil).
+      (c) Köklerde okutucu imlâ kaideleri tamamen geçerlidir ve ye okutucuları terk edilemez (یاردیم، گوگرجین).
+      (d) 'Ön' kelimesi çok kullanılan, sâbit yapılı bir kelime olduğundan elif ile yazılmalıdır (اوڭڭز; ئو yalnızca ölüm, ürkmek gibi birkaç kelimede).
+      (e) 'Üzere/üzerine' kelimesinin aslı 'üzre' olup klişeleşmiş sâbit şekli ze'den sonra he okutucusuz yazılır (اوزرینە).
+      (f) Saksı kelimesinin yazımında ye okutucusu vardır ve ek alımında düşmez (صاقسینڭ) — kökün kendi ye'si iyelik ye'si gibi düşmez.
+    related: [EK-GEN, EK-ZF, YE-01, VAV-03, KLS-02, SAD-03]
+    tags: [ek, kök, geniş zaman, zarf fiil, okutucu]
+
+# =====================================================================
+# ARAPÇA TAMLAMALAR (s.121–126)
+#   s.127 fotoğraflarda yok; s.125–126'daki "E" bölümü de görünmüyor (D'den sonra F geliyor).
+#   Kitap örnekleri yalnız Osmanlıca ve Türkçe anlamla verir. Latin anahtarlar yaygın
+#   transkripsiyondan eklendi (kitapta yok).
+#   Yazım notları:
+#     * Kelime sonunda okunan he (hâ-i resmiye, -e/-a sesi) ە ile yazıldı (kitapta ه): یوم القیامە.
+#       Ünsüz h (zamir -hu/-hî, Allah) ه kaldı: كمثله، والله.
+#     * Elif-i maksûre ی (U+06CC) ile yazıldı: علی، الی، فی.
+#     * Hareke ve şedde yazılmadı (puanlamada zaten siliniyor).
+# =====================================================================
+  - id: AT-01
+    title: Şemsî ve kamerî harfler — ال her zaman yazılır
+    page: 121
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Osmanlıcadaki Arapça asıllı tamlamalar lâm-ı ta'rîfli (ال) kelimelerle yapılır. Lâm'ın okunması kendinden sonraki harfin kamerî veya
+      şemsî oluşuna bağlıdır. Kamerî harfler (ا ب ج ح خ ع غ ف ق ك م و ه ی; kodlaması: ابغ حجك وخف عقیمه) ile başlayan isimlerde lâm okunur.
+      Şemsî harfler (ت ث د ذ ر ز س ش ص ض ط ظ ل ن) ile başlayan isimlerde lâm okunmaz ve ismin ilk harfi şeddeli olur.
+    apply: >
+      Okunuş ne olursa olsun yazıda ال kalır. Latin yazıdaki benzeşmiş biçimler ('s-, 'n-, 'z-, 'd-, 't-, 'r-) de ال + kelime olarak yazılır:
+      ve's-selâm -> والسلام (ولسلام değil), beyne'n-nâs -> بین الناس.
+    examples:
+      kameri: {"beynelmilel": "بین الملل", "zevi'l-ukûl": "ذوی العقول", "alelade": "علی العادە", "bilhassa": "بالخاصە", "filhakika": "فی الحقیقە", "zülcenâheyn": "ذوالجناحین", "ile'l-ebed": "الی الابد"}
+      semsi: {"bizzat": "بالذات", "bi't-tafsîl": "بالتفصیل", "sâlifü'z-zikr": "سالف الذكر", "beynennâs": "بین الناس", "vesselam": "والسلام", "Seyfeddin": "سیف الدین"}
+    related: [FT-00, AT-02, AT-04]
+    tags: [Arapça, tamlama, ال, lâm-ı ta'rif, şemsî, kamerî]
+
+  - id: AT-02
+    title: Arapça isim tamlaması — kelimeler ayrı yazılır
+    page: [122, 123]
+    scope: köken
+    strength: zorunlu
+    rule: >
+      İsim tamlamalarının ma'nâsı verilirken son kelimeden başa doğru gidilir. İlk kelime tamlanan (muzâf), sonrakiler tamlayan (muzâfun ileyh).
+      Tamlayan ancak isim olabilir; ikinci kelime sıfatsa sıfat terkibidir (AT-06). Muzâf nekre (lâm-ı ta'rîfsiz) olup harekesi Osmanlıcada
+      bazı istisnalar dışında dâima ötredir; son kelime (muzâfun ileyh) her zaman ma'rife (lâm-ı ta'rîfli) ve harekesi esredir.
+      İzâfet-i lâmiye (Mâlikü'l-mülk), izâfet-i zarfiye (azâbü'l-kabr), izâfet-i beyâniye (ulemâü's-sû'). Muzâfun ileyhi 'dîn' olan
+      terkiplerde muzâfın son harfinin harekesi üstün olarak klişeleşmiştir (Nureddin). Arapça ve Farsça gramer kaidelerinin Osmanlıca
+      imlâ kaideleriyle tıpatıp uygunluğu aranmamalıdır.
+    apply: >
+      Muzâf ayrı kelime, tamlayan ال ile başlar. Latin yazıda bitişik görünse de ayrı yazılır: Resulullah -> رسول الله, Nureddin -> نور الدین,
+      Cemaleddin -> جمال الدین. Muzâfın sonuna ünlü (ötre/üstün) için harf eklenmez.
+    examples:
+      isim: {"Hâtemü'l-enbiyâ": "خاتم الانبیا", "Emîrü'l-mü'minîn": "امیر المؤمنین", "Resûlullah": "رسول الله", "Ahsenü'l-kasas": "احسن القصص", "Seyyidü'l-mürselîn": "سید المرسلین", "Hayrü'l-beşer": "خیر البشر", "Şeyhülislam": "شیخ الاسلام", "Rabbü'l-âlemîn": "رب العالمین", "Seyyidetü'n-nisâ": "سیدة النسا", "Sâhibü'l-hayrât": "صاحب الخیرات"}
+      din: {"Cemâleddîn": "جمال الدین", "Hayreddîn": "خیر الدین", "Seyfeddîn": "سیف الدین", "Nûreddîn": "نور الدین", "Alâeddîn": "علاء الدین"}
+    note: >
+      Elif-i memdûde (Ahmet'in açıklaması, 2026-11-06): tamlamanın ikinci kelimesinde sondaki hemze yazılmaz, çünkü Türkçede genellikle
+      hiç yazılmaz (الانبیا، النسا، السما، الدعا، الزهرا). Birinci kelimede yazılabilir ama kesin değildir; Latin yazı Arapça okunuşu
+      gösteriyorsa (Esmâü'l-Hüsnâ, mâverâü'n-nehr) hemze yazılır: اسماء الحسنی، ماوراء النهر، علاء الدین. Aynı kelime Farsça tamlamada
+      (esmâ-yı hüsnâ) hemzesiz ve ی ile yazılır: اسمای حسنی (FT-03). ذو + ال kitapta bitişik (ذوالجناحین، ذوالجلال); ذی ise ayrı
+      kelimedir ve sonraki kelimeye bitişmez (ذی النورین، ذی حیات، ذی شعور).
+    related: [AT-01, AT-03, AT-04, FT-00]
+    tags: [Arapça, tamlama, isim tamlaması, ال, boşluk]
+
+  - id: AT-03
+    title: Nidâ (yâ) ile tamlama
+    page: 123
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Nidâ harfi olan 'yâ' hitâbından sonra gelen tamlamalarda ilk kelimenin son harfinin harekesi üstün olur. Bu hallerde أبو، ذو، أخو
+      gibi kelimelerin sonundaki vav harfleri elif harfine inkılâb eder.
+    apply: "یا ayrı kelime. ذو -> ذا, ابو -> ابا, اخو -> اخا: yâ Ze'l-celâl -> یا ذاالجلال, yâ Ebâbekir -> یا ابابكر."
+    examples: {"yâ Resûlallah": "یا رسول الله", "yâ Emîre'l-mü'minîn": "یا امیر المؤمنین", "yâ ehle'l-kubûr": "یا اهل القبور", "yâ Ebâbekir": "یا ابابكر", "yâ Ze'l-celâl": "یا ذاالجلال"}
+    related: [AT-02]
+    tags: [Arapça, tamlama, nidâ, یا]
+
+  - id: AT-04
+    title: Harf-i cerden sonra — tek harfliler bitişik, ötekiler ayrı
+    page: 123
+    scope: köken
+    strength: zorunlu
+    rule: "Harf-i cerlerden sonra gelen muzâfların sonu da dâima esre olur (Bâ, Min, İlâ, An, Alâ, Li, Fî, Ke, Ve, Te)."
+    apply: >
+      Tek harfli harf-i cerler (بـ bi-, لـ li-, كـ ke-, و ve-, تـ te-) sonraki kelimeye bitişik yazılır: باذن الله، لاجل الله، كمثله، والله، تالله;
+      ال ile de bitişir: بالذات، بالخاصە، والسلام. Öbürleri ayrı kelimedir: من، عن، الی، علی، فی (من طرف الله، فی سبیل الله).
+      الی، علی، فی sonları ی ile yazılır.
+    examples: {"biiznillah": "باذن الله", "min tarafillâh": "من طرف الله", "ilâ âhiri'l-kelâm": "الی آخر الكلام", "an samîmi'l-kalb": "عن صمیم القلب", "alâ külli hâl": "علی كل حال", "li-ecli'llâh": "لاجل الله", "fisebilillâh": "فی سبیل الله", "ke-mislihî": "كمثله", "vallahi": "والله", "tallahi": "تالله"}
+    related: [AT-01, AT-07]
+    tags: [Arapça, harf-i cer, bitişik, boşluk]
+
+  - id: AT-05
+    title: Tâ-i merbûta — tamlananda ت ya da ة, son kelimede he
+    page: 123
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Tamlanan ismin (muzâf) sonu tâ-i merbûta ile bitiyorsa Osmanlıcada bu kelimeler çoğu zaman 'açık te' (ت) ile yazılırken, az da olsa
+      'kapalı te' (ة) suretinde de gelebilir. Son kelimenin son harfi tâ-i merbûta ise bu artık hâ-i resmiye (he) ile yazılır.
+    apply: >
+      İlk kelime: kelimenin tek başına Osmanlıca yazımına bak. Tek başına ت ile yazılıyorsa (vahdet وحدت, kırâat قرائت, âdet عادت) Arapça
+      tamlamada da ت yazılır: وحدت الوجود. Tek başına ە ile yazılıyorsa (medrese مدرسە, kelime كلمە, seyyide سیدە, Mekke مكە, Fâtıma فاطمە)
+      Arapça tamlamada (arkasından ال gelince) ة yazılır: كلمة الله، مكة المكرمە. Aynı kelime Farsça tamlamada ۀ alır (FT-02): Mekke-i Mükerreme مكۀ مكرمە.
+      Son kelime: okunan he ە ile yazılır: yevmü'l-kıyâme -> یوم القیامە.
+    examples:
+      acik_te: {"vahdetü'l-vücûd": "وحدت الوجود", "hikmetü'l-istiâze": "حكمت الاستعاذە", "kırâatü'l-Kur'ân": "قرائت القرآن", "keffâretü'z-zünûb": "كفارت الذنوب"}
+      kapali_te: {"Seyyidetü'n-nisâ": "سیدة النسا", "i'lâ-yı kelimetullah": "اعلای كلمة الله", "Fâtımatü'z-Zehrâ": "فاطمة الزهرا", "Mekketü'l-mükerreme": "مكة المكرمە"}
+      farsca_tamlamada: {"Mekke-i Mükerreme": "مكۀ مكرمە"}
+      son_kelime_he: {"hıfzu's-sıhha": "حفظ الصحە", "darülaceze": "دار العجزە", "yevmü'l-kıyâme": "یوم القیامە", "dâru'l-hilâfe": "دار الخلافە"}
+    note: >
+      ت/ة ayrımı kitapta açıkça yazılmıyor; kitabın bütün örneklerine uyan bu kural Ahmet'in açıklamasıdır (2026-11-05). Risale gold'u da
+      uyuyor: Medresetü'z-Zehrâ مدرسة الزهرا (medrese مدرسە). Kitap son kelimede ه yazar; burada okunan he kuralına göre ە yazıldı.
+    related: [FT-00, AT-02, AT-06]
+    tags: [Arapça, tâ-i merbûta, ة, ت, ە]
+
+  - id: AT-06
+    title: Arapça sıfat tamlaması
+    page: [124, 125]
+    scope: köken
+    strength: zorunlu
+    rule: >
+      İlk kelime vasıflanan (mevsûf), sonrakiler vasıflayan (sıfat). Sıfat olarak zamir ve alemlerden başka bütün isimler, yani her zaman sıfat olan
+      ism-i mensûb ile ism-i fâil, ism-i mef'ûl, sıfat-ı müşebbehe, mübâlağalı ism-i fâil ve ism-i tafdîl vezinleri kullanılır. İkrâmü'l-latîf,
+      zehrü'l-kâtil gibi tamlamalar kullanılışa göre sıfat ya da isim tamlaması olabilir; İkrâm-ı İlâhî, Kudret-i İlâhiyye gibi ism-i mensûbla
+      yapılanlar her zaman sıfat tamlamasıdır. Sıfat mevsûfuna keyfiyet (müzekker/müennes) ve kemiyet (müfred/tesniye/cemi') bakımından tâbi olur.
+    apply: >
+      Yazım isim tamlaması gibidir (ayrı kelimeler, sıfat ال ile). Müennes sıfatın sonundaki tâ-i merbûta ە ile yazılır (الصدیقە، المكرمە);
+      mevsûf tek başına ە ile yazılan bir kelimeyse ة alır (فاطمە -> فاطمة الزهرا, مكە -> مكة المكرمە; AT-05).
+    examples:
+      genel: {"Esmâü'l-Hüsnâ": "اسماء الحسنی"}
+      kisiler: {"Muhammedü'l-Emîn": "محمد الامین", "Ebûbekri's-Sıddîk": "ابوبكر الصدیق", "Ömerü'l-Fârûk": "عمر الفاروق", "Osmân Zinnûreyn": "عثمان ذی النورین", "Aliyyü'l-Mürtezâ": "علی المرتضی", "Hadîcetü'l-Kübrâ": "خدیجة الكبرا", "Fâtımatü'z-Zehrâ": "فاطمة الزهرا", "Âişetü's-Sıddîka": "عائشة الصدیقە", "Ebû Eyyûb el-Ensârî": "ابو ایوب الانصاری", "Ca'ferü't-Tayyâr": "جعفر الطیار", "Üveysü'l-Karanî": "اویس القرنی", "Râbiatü'l-Adeviyye": "رابعة العدویە"}
+      yer_ve_ay: {"Kâ'betü'l-muazzama": "كعبة المعظمە", "Mekketü'l-mükerreme": "مكة المكرمە", "Medînetü'l-münevvere": "مدینة المنورە", "Recebü'l-ferd": "رجب الفرد", "Şa'bânü'l-muazzam": "شعبان المعظم", "Ramazânü'l-mübârek": "رمضان المبارك"}
+    related: [AT-02, AT-05, FT-SIF]
+    tags: [Arapça, sıfat tamlaması, müennes, ة]
+
+  - id: AT-07
+    title: Zarf veya harf-i cer ile yapılan tamlamalar
+    page: 124
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Tamlamanın ilk kelimesi fevk, beyn, taht, ind gibi mekân veya ba'd, kabl gibi zaman zarflarından ya da hasb, min, ma'a, ni'me gibi
+      kelimelerden veya ilâ, alâ, a'lâ, aksâ gibi sonu elif-i maksûre ile biten belli kelimelerden biri ise son harflerinin harekesi üstün olur.
+    apply: "Yazım değişmez: ilk kelime ayrı, ikincisi ال ile. Elif-i maksûreli kelimeler ی ile biter: علی، الی، اعلی."
+    examples: {"fevka'l-beşer": "فوق البشر", "inde'l-hâce": "عند الحاجە", "tahte'l-arz": "تحت الارض", "indallâh": "عند الله", "ba'de harâbi'l-Basra": "بعد خراب البصرە", "kable'l-mevt": "قبل الموت", "ilelebed": "الی الابد", "ale'l-ekser": "علی الاكثر", "aksa'l-gâyât": "اقصی الغایات", "hasbelkader": "حسب القدر", "mine'l-garâib": "من الغرائب", "maalesef": "مع الاسف", "ni'ame't-tevâfuk": "نعم التوافق", "beyne'l-arzı ve's-semâ": "بین الارض والسما"}
+    related: [AT-04]
+    tags: [Arapça, tamlama, zarf, harf-i cer]
+
+  - id: AT-08
+    title: Zincirleme ve karışık tamlamalar (Arapça tamlama Farsça tamlamanın parçası)
+    page: [125, 126]
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Arapçada zincirleme isim tamlamalarının yalnız son kelimesi ma'rife olur. Osmanlıcada Arapça kaidelere uyan az sayıda zincirleme tamlama
+      varsa da (Dîvânu Lügâti't-Türk), daha ziyâde kısmen Arapça kısmen Farsça esaslı, Fârisî usûlün hâkim olduğu tamlamalar (ni'met-i Celîlullah)
+      tercih edilmiştir. Lâm-ı ta'rîfsiz ilk kelime Farsça usulle esre okunur; arkadaki Arapça tamlamanın yapısı bozulmadan korunur.
+      Arapça kaideyle 'el-Alîmü'l-Hakîmü'l-Kerîm' yerine Osmanlıcada Farsça usulle 'Alîm-i Hakîm-i Kerîm' denir. Arapça usule göre yapılan
+      isim ve sıfat tamlamaları, Fârisî usullü terkiplere bütünüyle muzâfun ileyh veya sıfat olurlar.
+    apply: "Farsça kısım FT-01–03'e göre (kesre yazılmaz; elif/vav sonrası ی), Arapça kısım AT-02'ye göre yazılır."
+    note: "درگاه'daki kef'in گ mi ك mi olduğu fotoğraftan seçilemedi (?)."
+    examples:
+      isim: {"kavânîn-i âdetullah": "قوانین عادت الله", "i'lâ-yı kelimetullah": "اعلای كلمة الله", "dergâh-ı Kâdiü'l-hâcât": "درگاه قاضی الحاجات", "hiss-i kable'l-vukû'": "حس قبل الوقوع"}
+      sifat: {"zât-ı vâcibü'l-vücûd": "ذات واجب الوجود", "Kur'ân-ı azîmüşşan": "قرآن عظیم الشان", "cenâb-ı Rabbürrahîm": "جناب رب الرحیم", "Kadîr-i Zü'l-celâl": "قدیر ذوالجلال"}
+    related: [FT-ZIN, FT-03, AT-02]
+    tags: [tamlama, zincirleme, Arapça, Farsça, karışık]
+
+  - id: AT-09
+    title: Şeklî tamlamalar (birleşik sıfatlar)
+    page: 126
+    scope: köken
+    strength: zorunlu
+    rule: "İsm-i fâil, ism-i mef'ûl, sıfat-ı müşebbehe veya mübâlağalı ism-i fâil cinsinden bir isme yapılan bu tamlamalar esasen gerçek birer tamlama sayılmayan birleşik sıfatlardır."
+    apply: "Yazımı Arapça isim tamlaması gibidir."
+    examples: {"müstecâbü'd-duâ": "مستجاب الدعا", "kerîmü'n-neseb": "كریم النسب", "kalîlü'l-akl": "قلیل العقل", "serîu'l-intikal": "سریع الانتقال", "sâlifü'z-zikr": "سالف الذكر", "kesîrü'l-isti'mâl": "كثیر الاستعمال"}
+    note: >
+      s.126 sonundaki genel bilgi: Farsçada pe, çe, je, ge vardır; uzun vav 'o' okunur, ö/ü yoktur. Arapçaya has se, ha, zel, sad, dad, tı, zı,
+      ayn, kaf Farsçada kullanılmaz; bu harfler Farsça kelimelerde Türkçedeki gibi okunur. Farsçada müzekker-müennes ayrımı, tesniye ve
+      lâm-ı ta'rîf yoktur. Farsça fiil ve masdarlar Osmanlıcada hemen hiç kullanılmaz.
+    related: [AT-02]
+    tags: [Arapça, şeklî tamlama, birleşik sıfat]
+
+# =====================================================================
+# FARSÇA TAMLAMALAR VE ÇOK KULLANILAN FARSÇA EKLER (s.128–137)
+#   s.128 "Bir Hatırlatma" kutusu genel bir değerlendirme olup kural içermez
+#   (özet: Osmanlıca ne tam Farsça ne tam Arapçadır; yerleşmiş semâî kullanımlar
+#   — çarşamba, perşembe, merdiven, mihenk, Nureddin, ashâb-ı kirâm — "galat-ı
+#   meşhûr, lügat-ı sahîhten evlâdır" düsturuyla kabul edilir).
+#   Kesre (izafet sesi) Latin yazıda -ı/-i/-u/-ü ile gösterilir; Osmanlıcada
+#   çoğu durumda HİÇ yazılmaz, yalnızca FT-02/FT-03'teki durumlarda işaretlenir.
+# =====================================================================
+  - id: FT-00
+    title: Arapça ve Farsça tamlamaları ayırt etme
+    page: 129
+    scope: köken
+    strength: zorunlu
+    rule: >
+      Arapça esaslara göre yapılan tamlamalarda ilk kelime hâriç, müteâkip kelimelerin başında lâm-ı ta'rîf (ال) bulunur; Farsça esaslara göre yapılan
+      tamlamalarda ise lâm-ı ta'rîf kullanılmaz. Osmanlıca imlâda iki tamlama nev'i arasındaki en mühim fark budur. Arapça tamlamaların ilk kelimesinin
+      son harfinin harekesi bazı istisnâî hâller (harf-i cer, zarf, nasb) hâriç ötre, devam eden kelimelerin son harfinin harekesi ise dâima esredir.
+      Farsça izâfet terkiplerinde ise bütün kelimelerin son harfinin harekesi esredir. Arapça esaslı tamlamalar sadece Arapça asıllı kelimelerle yapılır.
+      Farsça tamlamalar ise ya tamamen Farsça veya tamamen Arapça ya da biri Arapça diğeri Farsça kelimelerle karışık olarak yapılabilir. Bir tamlama
+      tamamen Arapça kelimelerle yapılmış bile olsa, lâm-ı ta'rîf kullanılmadığı sürece, Osmanlıca imlâ kaidelerine göre Fârisî usûlle yapılmış bir tamlama demektir.
+    apply: >
+      Latin yazıda 'ü'l-', 'ü'r-', 'u's-' gibi bitişik harf-i ta'rif varsa (Seyyidü'l-enâm, Resulullâh, kâdı'l-hâcât) Arapça tamlamadır: ikinci kelime
+      ال ile başlar (kitaptaki örneklerde kelimeler arasında boşluk var: قاطع الطریق). Tireyle '-ı/-i/-yı' gelen (Seyyid-i kâinât) Farsça tamlamadır: kelimeler ayrı yazılır (FT-01).
+    examples:
+      arapca: {Resulullâh: "رسول الله", "kâtıu't-tarîk": "قاطع الطریق", "müsebbibü'l-esbâb": "مسبب الاسباب", "kâdı'l-hâcât": "قاضی الحاجات", "mâverâünnehir": "ماوراء النهر"}
+      farsca: {"Şefî'-i rûz-i cezâ": "شفیع روز جزا", "dâr-ı imtihân": "دار امتحان", "asr-ı saâdet": "عصر سعادت", "kalb-i insân": "قلب انسان", "ordu-yı hümâyûn": "اوردوی همایون"}
+    note: >
+      Tâ-i merbûta için AT-05'e bakın: kelime tek başına ت ile yazılıyorsa ت (وحدت الوجود), ە ile yazılıyorsa Arapça tamlamada ة
+      (مدرسة الزهرا), Farsça tamlamada ۀ (مكۀ مكرمە). Arapça tamlamaların ayrıntısı: AT-01–AT-09.
+    related: [TRO-00, FT-01, AT-01, AT-02, AT-05]
+    tags: [tamlama, izafet, Arapça, Farsça, lâm-ı ta'rif, ال]
+
+  - id: FT-01
+    title: Farsça isim tamlaması — kelimeler ayrı, kesre yazılmaz
+    page: [129, 130]
+    scope: kök
+    strength: zorunlu
+    rule: >
+      Farsça isim tamlamalarında da terkîbe sondan başlanarak ma'nâ verilir ve ilk kelimeye tamlanan (muzâf), ondan sonraki kelimelere ise tamlayan
+      (muzâfun ileyh) ta'bîr olunur. Farsçada lâm-ı ta'rîf olmadığından bu usulle yapılan tamlamalarda hâliyle elif-lâm takısı kullanılmamaktadır.
+      İsim tamlamalarında ikinci kelime (muzâfun ileyh) olarak daha ziyâde masdarlar, cemi' vezinleri ve diğer isimler kullanılır.
+      İlk kelimenin son harfi, kendinden sonraki harflere birleşen bir harf olsa dahi, tamlamalardaki kelimeler birbirine bitişik yazılmaz, ayrı ayrı yazılırlar.
+      Fârisî tamlamalarda her kelimenin son harfinin harekesi dâima esredir. Farsça izâfet terkiplerini oluşturan kelimelerin tamamı Farsça veya Arapça olabileceği gibi, biri Farsça diğeri Arapça da olabilir.
+    apply: "X-ı/-i Y -> X ve Y ayrı kelime; izafet kesresi için harf eklenmez (lisân-ı hâl -> لسان حال). İstisnalar: FT-02, FT-03."
+    examples:
+      temel: {"lisân-ı hâl": "لسان حال"}
+      farsca: {"bârgâh-ı Hudâ": "بارگاه خدا", "hengâm-ı bahâr": "هنگام بهار", "fermân-ı pâdişâh": "فرمان پادشاه", "bâd-ı hazân": "باد خزان", "kahramân-ı cihân": "قهرمان جهان"}
+      arapca_kelimelerle: {"tecdîd-i îmân": "تجدید ایمان", "defter-i a'mâl": "دفتر اعمال", "kalem-i kader": "قلم قدر", "def'-i mefâsid": "دفع مفاسد", "celb-i menâfi'": "جلب منافع"}
+      karisik: {"şâh-ı velâyet": "شاه ولایت", "payitaht": "پای تخت", "habîb-i Hudâ": "حبیب خدا", "bostân-ı cinân": "بوستان جنان", "dâd-ı Hak": "داد حق"}
+      diger: {"sultân-ı kâinât": "سلطان كائنات", "fahr-i âlem": "فخر عالم", "vird-i zebân": "ورد زبان", "hüsn-i hat": "حسن خط", "sun'-i beşer": "صنع بشر"}
+    note: >
+      Kitap ayrıca şunu söyler: Tamlamalarda Türkçe ses uyumuna göre gereken kelimelerin sonu 'u, ü' sesleriyle okunabilir (hüsn-ü hat), ancak 'emr ü da'vet'
+      gibi 'u-ü' ile yazılan birleşik isimlerle karışmaması için Latin yazıda böyle kelimeler 'ı-i' ile yazılır (hüsn-i hat). Bu yalnızca Latin yazıyı etkiler.
+    related: [FT-00, FT-02, FT-03, FT-SIF, TMK-09]
+    tags: [tamlama, izafet, Farsça, boşluk, kesre]
+
+  - id: FT-02
+    title: İzafet — sonu okunmayan he veya ye ile biten muzâf (hemze-i izâfet)
+    page: 130
+    scope: kök
+    strength: zorunlu
+    rule: "İlk kelimenin sonu okunmayan he (tâ-i merbûta) veya ye (elif-i maksûre) harfi ile bitiyorsa, tamlama esresi yerine bu harflerin üzerine, harekesi esre olan bir hemze konur."
+    apply: >
+      Okutucu he ile biten muzâf: ە -> ۀ (U+06C0) — nokta-i istinâd -> نقطۀ استناد. Okunmayan ye ile biten muzâf: ی -> ئ (U+0626) — arâzî-i memleket -> اراضئ مملكت.
+      Latin yazıda '-yi' olsa da (kürsî-yi istiğrâk) ikinci bir ی eklenmez: كرسئ استغراق, bazı metinlerde كرسی استغراق; كرسیی yanlıştır. Ek, FT-03'teki
+      elif/vav'dan sonraki ی değildir.
+    examples: {"matbaha-i kudret": "مطبخۀ قدرت", "hârika-i san'at": "خارقۀ صنعت", "nokta-i istinâd": "نقطۀ استناد", "kıssa-i Mûsâ": "قصۀ موسی", "arâzî-i memleket": "اراضئ مملكت", "mürebbî-i nüfûs": "مربئ نفوس", "kürsî-yi istiğrâk": "كرسئ استغراق"}
+    note: >
+      Unicode: ۀ = U+06C0 (Risale verisi de bunu kullanır: نتیجۀ، وظیفۀ). Ye üstü hemze için ئ (U+0626) yazıldı; bazı metinlerde ی + U+0654 (hemze üstte) olarak da kodlanabilir.
+      Aynı kelime ال ile kurulan Arapça tamlamadaysa ۀ değil ة yazılır: Mekke-i Mükerreme مكۀ مكرمە ~ Mekketü'l-mükerreme مكة المكرمە (AT-05).
+      ئ ve düz ی ikisi de kullanılır: Risale gold'unda 501 ئ (tecellî-i ehadiyet تجلّئ احدیت), 69 ی (müddeî-i umûmî مدّعی عمومی); Vatana Dâir'de
+      kürsî-yi istiğrâk كرسی استغراق. Puanlamada ikisi varyant düzeyinde eşit sayılır (2026-11-12).
+    related: [FT-01, FT-03, HE-03, AT-05]
+    tags: [tamlama, izafet, ۀ, ئ, hemze, he, ye]
+
+  - id: FT-03
+    title: İzafet — sonu okunmayan elif veya vav ile biten muzâf (yâ-yı izâfet)
+    page: 130
+    scope: kök
+    strength: zorunlu
+    rule: >
+      Tamlanan kelimelerin sonu okunmayan elif veya vâv harfi ile bitiyorsa, tamlama esresi yerine bu harflerin sonuna bir ye harfi getirilir ve (-yı)
+      şeklinde yazılır ve (yı) sesiyle okunur. Bu hâllerde Arapça tamlamaların aksine, Fârisî usullü tamlamalarda elif-i memdûdelerin hemzeleri terk edilirken,
+      elif-i maksûreler ise 'çubuk elif' suretinde yazılır.
+    apply: >
+      Muzâf ا veya و ile bitiyorsa sonuna ی eklenir: asâ-yı Mûsâ -> عصای موسی, rû-yı zemîn -> روی زمین.
+      Kelime elif-i memdûde (اء) ile bitiyorsa hemze düşer: sadâ (صداء) -> صدای. Elif-i maksûre (ی okunan a) ise ا olarak yazılır: da'vâ (دعوی) -> دعوای.
+    examples:
+      elif_vav: {"asâ-yı Mûsâ": "عصای موسی", "rûy-i zemîn": "روی زمین", "bû-yı ezhâr": "بوی ازهار", "ordu-yı hümâyûn": "اوردوی همایون"}
+      memdude_maksure: {"sadâ-yı Kur'ân": "صدای قرآن", "edâ-yı ferâiz": "ادای فرائض", "da'vâ-yı nübüvvet": "دعوای نبوت", "esmâ-yı hüsnâ": "اسمای حسنی"}
+      cogul_sonu_elif: {"fukarâ-yı sâbirîn": "فقرای صابرین", "kazâyâ-yı makbûle": "قضایای مقبولە", "enbiyâ-yı izâm": "انبیای عظام", "hulefâ-yı râşidîn": "خلفای راشدین", "ulemâ-yı sû'": "علمای سوء", "deryâ-yı rahmet": "دریای رحمت"}
+    related: [FT-01, FT-02]
+    tags: [tamlama, izafet, ی, yâ-yı izafet, elif, vav, hemze]
+
+  - id: FT-SIF
+    title: Farsça sıfat tamlaması
+    page: [131, 132, 133]
+    scope: kök
+    strength: zorunlu
+    rule: >
+      Sıfat olabilecek bütün isimler, bilhassa ism-i mensûb ve sıfat-ı müşebbehe vezinleri ile ism-i fâil, ism-i mef'ûl, mübâlağalı ism-i fâil, ism-i tafdîl vezinleri
+      sıfat olarak çokça kullanılırlar. İsm-i mensûbla yapılan tamlamalar sıfat tamlamasıdır. Bunun dışında yukarıdaki vezinlerden biri tamlamanın ikinci kelimesi
+      olarak gelirse genellikle sıfat tamlamasıdır ('vech-i cemîl' = güzel yüz; cümleye göre 'Cemil'in vechi' anlamında isim tamlaması da olabilir).
+      Tamamen Farsça ya da Arapça-Farsça karışık kelimelerle yapılan sıfat tamlamalarında sıfat ile mevsûf arasında hem keyfiyeten (müzekker-müennes) hem de kemiyeten
+      (müfred-tesniye-cemi') muvafakat aranmaz. Tamamen Arapça kelimelerle yapılan sıfat tamlamalarında ise sıfat ile mevsûf arasında her iki uyumun da olması gerekir:
+      mevsûf müfred ise sıfat da müfred ve mevsûfun cinsine göre müzekker/müennes gelir; mevsûf tesniye ise sıfat da tesniye gelir; mevsûf cemi' ise esas kaide bütün cemi'lerin
+      müennes i'tibâr edilmesi ve sıfatlarının da müennes gelmesidir, ancak cemi'in nev'ine göre değişir: akıl sahibi olmayan cem'-i mükesserlerin sıfatı müennes-müfred
+      (nâdiren müennes-cem'-i mükesser); akıl sahibi hakîkî müenneslerin sıfatı müennes-cemi'; akıl sahibi olmayan cem'-i müennes-i sâlimlerin sıfatı müennes-müfred;
+      akıl sahibi cem'-i mükesser ve cem'-i müzekker-i sâlimlerin sıfatı müzekker-cemi' (mükesser veya sâlim) gelir. Bazen de mevsûfu mukadder bir tamlamanın sadece sıfatı söylenir.
+    apply: >
+      Yazım kuralları isim tamlamasıyla aynı (kelimeler ayrı, FT-02/FT-03). Arapça kelimelerde sıfatın müennes/cemi' biçimi Latin metinde zaten görünür
+      (muhtereme, ilâhiyye, kirâm, sâbirîn); Osmanlıcada Arapça yazımıyla yazılır. Müennes -e/-ye sonu okutucu he ile: kudret-i ilâhiyye -> قدرت الهیە.
+      Kalın harften sonra -a okunan müennes sıfat da ە ile biter (hikmet-i bâliğa حكمت بالغە, hüccet-i kâtıa حجت قاطعە);
+      tenvinli Arapça zarflar elifle biter (ekseriyâ اكثریا).
+    examples:
+      farsca: {"çehâr-yâr": "چهار یار", "dil-i nâlân": "دل نالان", "gül-ruhsâr": "گل رخسار", "hâce-i dânâ": "خواجۀ دانا", "âb-ı pâk": "آب پاك"}
+      farsca_arapca: {"ashâb-ı güzîn": "اصحاب گزین", "perde-i zâhirî": "پردۀ ظاهری", "hâne-i nebevî": "خانۀ نبوی", "nümûne-i imtisâl": "نمونۀ امتثال", "merd-i kâmil": "مرد كامل"}
+      arapca_mufred_muzekker: {"Kur'ân-ı hakîm": "قرآن حكیم", "resûl-i muhterem": "رسول محترم", "kader-i ilâhî": "قدر الهی", "mürşid-i kâmil": "مرشد كامل", "hadîs-i şerîf": "حدیث شریف"}
+      arapca_mufred_muennes: {"sünnet-i seniyye": "سنت سنیە", "zevce-i muhtereme": "زوجۀ محترمە", "kudret-i ilâhiyye": "قدرت الهیە", "velâyet-i kâmile": "ولایت كاملە", "âyet-i celîle": "آیت جلیلە"}
+      arapca_tesniye: {"ebeveyn-i muhteremeyn": "ابوین محترمین", "harameyn-i şerîfeyn": "حرمین شریفین"}
+      arapca_cemi: {"esbâb-ı mûcibe": "اسباب موجبە", "ezvâc-ı tâhirât": "ازواج طاهرات", "ihvât-ı müslimât": "اخوات مسلمات", "âyât-ı Kur'âniyye": "آیات قرآنیە", "ashâb-ı kirâm": "اصحاب كرام", "fukarâ-yı sâbirîn": "فقرای صابرین", "muhakkıkîn-i izâm": "محققین عظام", "muhakkıkîn-i kâmilîn": "محققین كاملین"}
+      gayri_akil_mukesser: {"efkâr-ı umûmiyye": "افكار عمومیە", "ukûl-i nûrâniyye": "عقول نورانیە", "edille-i erbaa": "ادلۀ اربعە", "ümem-i sâlife": "امم سالفە", "kazâyâ-yı makbûle": "قضایای مقبولە", "hakâik-i îmâniyye": "حقائق ایمانیە"}
+      akil_muennes_ve_gayri_akil_salim: {"ezvâc-ı tâhirât": "ازواج طاهرات", "acâiz-i sâlihât": "عجائز صالحات", "ihvât-ı müslimât": "اخوات مسلمات", "âyât-ı Kur'âniyye": "آیات قرآنیە", "salavât-ı şerîfe": "صلوات شریفە", "hâcât-ı zarûriyye": "حاجات ضروریە"}
+      akil_muzekker: {"rusül-i kirâm": "رسل كرام", "enbiyâ-yı izâm": "انبیای عظام", "ashâb-ı kirâm": "اصحاب كرام", "hulefâ-yı râşidîn": "خلفای راشدین", "eimme-i müctehidîn": "ائمۀ مجتهدین", "mücâhidîn-i sâlihîn": "مجاهدین صالحین"}
+      mevsufu_mukadder: {"umûr-ı askeriyye": "امور عسكریە", mâliye: "مالیە", hâriciye: "خارجیە", cildiye: "جلدیە", dâhiliye: "داخلیە", harbiye: "حربیە"}
+    note: >
+      Kitap ayrıca: kavîlerin cem'iyeti zayıf olduğundan bazen erkek cemi'lerin sıfatı da müennes-müfred gelebilir (ricâl-i meşhûre). Bir tamlama bu yapıların birinde
+      iştihâr ederek yerleşmişse semâî olan bu hususa riâyet etmek güzeldir: kaideye muvâfık 'ashâb-ı kerîme' yerine yerleşmiş 'ashâb-ı kirâm' denir.
+      Kitaptaki el yazısında müennes sonu ه olarak görünür; dosyada okutucu he kuralına göre ە yazıldı (Risale verisiyle uyumlu).
+    related: [FT-01, FT-02, FT-03]
+    tags: [tamlama, sıfat tamlaması, Farsça, Arapça, müennes, cemi]
+
+  - id: FT-ZIN
+    title: Zincirleme tamlama ve vâv-ı atfiye
+    page: 133
+    scope: kök
+    strength: zorunlu
+    rule: "İsim tamlamaları gibi sıfat terkiplerinde de kelimeler birden fazla olabilir. Yine her iki tamlamadan sonra getirilebilecek 'vâv-ı atfiye' ta'bîr edilen 've' bağlacıyla terkibin hükmü bir sonraki kelimeye devam ettirilebilir."
+    apply: "Her muzâf için FT-01/02/03 ayrı ayrı uygulanır; zincirdeki her kelime ayrı yazılır. Bağlaç 've' -> ayrı kelime و."
+    examples:
+      zincirleme: {"semere-i şecere-i hilkat": "ثمرۀ شجرۀ خلقت", "cilve-i cemâl-i bâkî": "جلوۀ جمال باقی", "cemâdât-ı meyyite-i sâmite": "جمادات میتۀ صامتە", "kütle-i azîme-i mâyia-i nâriye": "كتلۀ عظیمۀ مایعۀ ناریە"}
+      vav_atfiye: {"vâsıta-i nakl-i hüzn ü elem ü gam": "واسطۀ نقل حزن و الم و غم", "tecdîd-i îmân u nikâh": "تجدید ایمان و نكاح", "hizmet-i îmâniye ve Kur'âniye": "خدمت ایمانیە و قرآنیە", "sûret-i rahîmâne ve hakîmâne": "صورت رحیمانە و حكیمانە"}
+    note: "Latin karşılıklar kitapta anlam olarak verilmiş; Latin okumalar Osmanlıcadan çıkarılmıştır."
+    related: [FT-01, FT-02, FT-BIR]
+    tags: [tamlama, zincirleme, و, vâv-ı atfiye]
+
+  - id: FT-KES
+    title: Kesik tamlama — tek kelime gibi yazılır
+    page: 133
+    scope: kök
+    strength: zorunlu
+    rule: "Bazı tamlamalarda tamlama kesresi, hemze-i izâfet ve yâ-yı izâfet gibi işaretlerin hiçbirisi konmaz. Günümüz yazısında da bunlar gösterilmez. Tek kelime gibi yazılırlar. Şekil cihetiyle bu farklılığa rağmen bu tamlamaların ma'nâları da öncekilerle aynıdır. Sondan başa doğru mana verilir."
+    apply: "Latin yazıda tek kelime olan bu kalıplaşmış birleşikler Osmanlıcada da bitişik (veya çok yakın) yazılır; ۀ/ئ/ی-izafet eklenmez."
+    examples: {veliaht: "ولی عهد", gülnar: "گلنار", abdest: "آبدست", miralay: "میرآلای", dersaadet: "درسعادت", serasker: "سرعسكر"}
+    related: [FT-01, TMK-09]
+    tags: [tamlama, kesik tamlama, bitişik]
+
+  - id: FT-BEY
+    title: İzâfet-i beyâniye
+    page: 134
+    scope: kök
+    strength: zorunlu
+    rule: "Tamlayanın, muzâfın mâhiyetini, neden yapıldığını, cins ve nev'ini beyân ettiği, bildirdiği tamlamalardır. Bazı isim tamlamaları da baba ile oğul, şahıs ile memleket arasındaki münâsebeti ifâde eder."
+    apply: "Yazımı normal Farsça tamlama gibidir (FT-01–03)."
+    examples: {"Rüstem-i Zâl": "رستم زال", "Selmân-ı Fârisî": "سلمان فارسی", "ilm-i ledün": "علم لدن", "şehr-i İstanbul": "شهر استانبول", "çâre-i yegâne": "چارۀ یگانە", "ulemâ-yı sû'": "علمای سوء"}
+    related: [FT-01]
+    tags: [tamlama, izafet-i beyaniye]
+
+  - id: FT-BIR
+    title: Vav ile birleşik isim (medh ü senâ)
+    page: 134
+    scope: kök
+    strength: zorunlu
+    rule: >
+      Birbirini ta'kîp eden ve ma'nâ cihetiyle aynı veya birbirine yakın ya da zıd iki kelime arasındaki atfı ifâde eder; kelimeler birbirine 'vav' bağlacı ile bağlanır.
+      Bu yapı artık bir tamlama değil, birleşik isimdir. Günümüz yazısında birleşik isimlerin, normal isim veya sıfat tamlamalarından tefriki için, atıf edatı olan 'vav'
+      harfinin okunuşundaki 'u-ü' seslisi yazılırken, tamlamalardaki tire (-) işareti ya hiç kullanılmaz ya da az da olsa (medh ü senâ gibi) iki tarafına da konulur.
+      'Medh ve senâ' diye de okunabilecek bu yapıdaki ibârenin doğru okunuşu 'medh ü senâ'dır.
+    apply: "Latin 'X ü/u Y' (veya 'X ve Y') -> X و Y (و ayrı kelime). Tamlama kesresi yoktur."
+    examples: {"medh ü senâ": "مدح و ثنا", "cûş u hurûş": "جوش و خروش", "kîl ü kâl": "قیل و قال", "zîr ü zeber": "زیر و زبر", "emr ü da'vet": "امر و دعوت", "ins ü cân": "انس و جان"}
+    related: [FT-ZIN, FT-01]
+    tags: [birleşik isim, و, atıf]
+
+  - id: FT-TES
+    title: İzâfet-i teşbîhiye
+    page: 134
+    scope: kök
+    strength: zorunlu
+    rule: "İki ayrı kelimenin birbirine benzetilmesi ile meydana gelen bir isim tamlamasıdır."
+    apply: "Yazımı normal Farsça tamlama gibidir."
+    examples: {"kubbe-i âsmân": "قبۀ آسمان", "sirâc-ı vahdet": "سراج وحدت", "deryâ-yı rahmet": "دریای رحمت", "şems-i hidâyet": "شمس هدایت", "âteş-i aşk": "آتش عشق", "nûr-ı îmân": "نور ایمان"}
+    related: [FT-01, FT-02, FT-03]
+    tags: [tamlama, izafet-i teşbihiye]
+
+  - id: FE-SON
+    title: Çok kullanılan Farsça son ekler
+    page: 135
+    scope: ek
+    strength: zorunlu
+    form: "گاه ، ستان ، انە ، واری ، چە ، كار"
+    rule: "Yer eki -gâh (گاه) ve -stan (ستان); liyâkat, benzetme ve ilgi eki -âne (انە); gibi eki -vâri (واری); küçültme eki -çe (چە); yapıcılık, ism-i fâil eki -kâr (كار)."
+    apply: "Ek kelimeye bitişik yazılır (önceki harf munfasıla değilse bağlanır). -vâri bazen ayrı yazılmış (معجزە واری، آوروپە واری)."
+    examples:
+      gah: {ticaretgâh: "تجارتگاه", ikametgâh: "اقامتگاه", dergâh: "درگاه", ziyaretgâh: "زیارتگاه", tenezzühgâh: "تنزهگاه", tezgâh: "دستگاه", seyrangâh: "سیرانگاه"}
+      stan: {gülistan: "گلستان", Türkistan: "تركستان", Pakistan: "پاكستان", Afganistan: "افغانستان", "bâğıstan": "باغستان", Yunanistan: "یونانستان", Bulgaristan: "بلغارستان"}
+      ane: {şâhâne: "شاهانە", merdâne: "مردانە", dostâne: "دوستانە", yegâne: "یگانە", pederâne: "پدرانە", mürşidâne: "مرشدانە", kardaşâne: "قرداشانە"}
+      vari: {mucizevâri: "معجزە واری", şahvâri: "شاهواری", frenkvâri: "فرنكواری", avrupavâri: "آوروپە واری", sıravâri: "صیرەواری", dağvâri: "طاغواری", melekvâri: "ملكواری"}
+      ce: {bâğ: "باغ", bâğçe: "باغچە", keman: "كمان", kemançe: "كمانچە", lügat: "لغت", lügatçe: "لغتچە", tarihçe: "تاریخچە"}
+      kar: {kanaatkâr: "قناعتكار", hizmetkâr: "خدمتكار", lûtufkâr: "لطفكار", günahkâr: "گناهكار", isyankâr: "عصیانكار", hilekâr: "حیلەكار", itaatkâr: "اطاعتكار"}
+    note: "-âne ve -çe sonundaki he okunduğu için ە yazıldı. -gâh sonundaki ه ünsüz h olduğundan ه kaldı. Türkçe kelimeye eklenen Farsça ekte (sıravâri, dağvâri, kardaşâne) Türkçe kökün kendi yazımı korunur."
+    related: [TMK-10]
+    tags: [ek, Farsça, gâh, stan, âne, vâri, çe, kâr]
+
+  - id: FE-ON
+    title: Çok kullanılan Farsça ön ekler
+    page: 136
+    scope: ek
+    strength: zorunlu
+    form: "بی ، نا ، در ، هم ، پر"
+    rule: "Olumsuzluk eki bî (بی) ve nâ (نا); içinde, -de, -da anlamında der (در); aynı, -deş, -daş anlamında hem (هم); ile dolu, çok fazla, -lı, -li anlamında pür (پر)."
+    apply: "Ön ek kelimenin başına gelir; بی ve هم bazen ayrı, bazen bitişik yazılır (kitap ikisini de gösterir: بی نماز / بینماز, هم فكر / همدم). نا، در، پر zaten bağlanmayan harfle biter."
+    examples:
+      bi: {bînamaz: "بی نماز / بینماز", bîçare: "بی چارە / بیچارە", bîhaber: "بی خبر", bîtaraf: "بی طرف", bîkâr: "بی كار"}
+      na: {nâmütenâhî: "نامتناهی", nâhoş: "ناخوش", nâehil: "نااهل", nâhak: "ناحق", nâçar: "ناچار", nâtamam: "ناتمام", nâmert: "نامرد"}
+      der: {derhal: "درحال", derakab: "درعقب", deruhde: "درعهدە", derkenar: "دركنار", derhatır: "درخاطر", derkâr: "دركار", "derân": "درآن"}
+      hem: {hemfikir: "هم فكر", hemdem: "همدم", hemasr: "هم عصر", hemşire: "همشیرە", hemşehri: "همشهری", hemhal: "هم حال", hemcins: "همجنس"}
+      pur: {pürhiddet: "پرحدت", pürnur: "پرنور", pürkusur: "پرقصور", pürneşe: "پرنشئە", pürheyecan: "پرهیجان", pürhayal: "پرخیال", pürheves: "پرهوس"}
+    note: "Latin karşılıklar kitapta anlam olarak verilmiş; Latin okumalar Osmanlıcadan çıkarılmıştır."
+    related: [FE-SON, TMK-10]
+    tags: [ek, Farsça, ön ek, bî, nâ, der, hem, pür]
+
+  - id: FE-SAY
+    title: Farsça sayı isimleri
+    page: 137
+    scope: kalıp
+    strength: zorunlu
+    rule: "Osmanlı Türkçesinde Türkçe ve Arapça sayı isimlerinin yanında Farsça sayı isimleri de kullanılmıştır."
+    examples: {"sıfır (sefr)": "صفر", "bir (yek)": "یك", "iki (dü)": "دو", "üç (se)": "سە", "dört (çehâr)": "چهار", "beş (penc)": "پنج", "altı (şeş)": "شش", "yedi (heft)": "هفت", "sekiz (heşt)": "هشت", "dokuz (nüh)": "نە", "on (deh)": "دە", "yüz (sad)": "صد", "bin (hezâr)": "هزار"}
+    note: "se, nüh, deh sonundaki he okunduğu için ە ile yazıldı (kitapta ه). sefr kitapta 'sıfır' karşılığıyla verilmiş; aslında Arapçadır."
+    related: [NUM-01, KLS-01]
+    tags: [sayı, Farsça]
+
+# =====================================================================
+# KELİME TAHLİLLERİ (s.67–68) — kitabın kendi morfem çözümlemeleri
+#   Her satır: [Latin parça, Osmanlıca parça, işlev]
+# =====================================================================
+word_analyses:
+  - latin: gözlediğinden mi ki
+    ottoman: "گوزلەدیگندنمیكە"
+    page: 67
+    parts:
+      - [göz, "گوز", isim kökü]
+      - [-le, "لە", isimden fiil yapan ek]
+      - [-dik, "دك", sıfat fiil eki]
+      - [-i, "ی", üçüncü tekil şahıs mülkiyet eki]
+      - [-n, "ن", yardımcı ses]
+      - [-den, "دن", ayrılma hâl eki]
+      - [mi, "می", soru eki]
+      - [ki, "كە", bağlaç olan ki]
+  - latin: açıklamamışsınızdır
+    ottoman: "آچیقلامامشسڭزدر"
+    page: 67
+    parts:
+      - [aç, "آچ", fiil kökü]
+      - [-ı, "ی", yardımcı ses]
+      - [-k, "ق", fiilden isim yapan ek]
+      - [-la, "لا", isimden fiil yapan ek]
+      - [-ma, "ما", olumsuzluk eki]
+      - [-mış, "مش", miş'li geçmiş zaman eki]
+      - [-sınız, "سڭز", ikinci çoğul şahıs eki]
+      - [-dır, "در", bildirme eki]
+  - latin: başlatmayınız
+    ottoman: "باشلاتماییڭز"
+    page: 67
+    parts:
+      - [baş, "باش", isim kökü]
+      - [-la, "لا", isimden fiil yapan ek]
+      - [-t, "ت", ettirgenlik eki]
+      - [-ma, "ما", olumsuzluk eki]
+      - [-y, "ی", yardımcı ses]
+      - [-ınız, "یڭز", ikinci çoğul şahıs emir eki]
+  - latin: durdurmamanızdır
+    ottoman: "طوردیرمامەڭزدر"
+    page: 67
+    parts:
+      - [dur, "طور", fiil kökü]
+      - [-dur, "دیر", ettirgenlik eki]
+      - [-ma, "ما", olumsuzluk eki]
+      - [-ma, "مە", isim fiil eki]
+      - [-nız, "ڭز", ikinci çoğul şahıs mülkiyet eki]
+      - [-dır, "در", bildirme eki]
+  - latin: sağlamlaşmalıyız
+    ottoman: "صاغلاملاشملی‌یز"
+    page: 68
+    parts:
+      - [sağlam, "صاغلام", isim kökü]
+      - [-la, "لا", isimden fiil yapan ek]
+      - [-ş, "ش", fiilden fiil yapan ek]
+      - [-malı, "ملی", gereklilik eki]
+      - [-y, "ی", yardımcı ses]
+      - [-ız, "ز", birinci çoğul şahıs eki]
+    note: "ملی ile یز arası ayrı yazılmış (EK-GRK); dosyada ZWNJ kullanıldı (U+200A ile eşdeğer sayılır)."
+  - latin: yürüyüşçülerle
+    ottoman: "یورویوشجیلرلە"
+    page: 68
+    parts:
+      - [yürü, "یورو", fiil kökü]
+      - [-y, "ی", yardımcı ses]
+      - [-üş, "وش", isim fiil eki]
+      - [-çü, "جی", isimden isim yapan ek]
+      - [-ler, "لر", çoğul eki]
+      - [-le, "لە", vasıta eki]
+
+# =====================================================================
+# CÜMLE TAHLİLLERİ (s.69–72) — tam cümle + yanlış/doğru çözümlemesi
+#   errors: [yanlış, doğru, mevzuu (kitap atfı), izah]
+#   Kitabın sayfa atıfları ("bkz: s.N") kitabın kendi sayfalarıdır.
+# =====================================================================
+sentence_analyses:
+  - latin: "Kayalıklardaki çiçeklerin güzelliklerini gördünüz mü?"
+    ottoman: "قیالقلردەكی چیچكلرڭ گوزللكلرینی گوردیڭزمی ؟"
+    page: 69
+    errors:
+      - ["قیالك", "قیالق", "Ekler (s.49)", "Kalın sesli bir kelimede kalın ekler, incelerinde ince ekler kullanılır."]
+      - ["قیالكلر", "قیالقلر", "Ekler (s.49)", "Kalın sesli bir kelimede kalın ekler, incelerinde ise ince ekler kullanılır."]
+      - ["چیچكلیك", "چیچكلك", "Ekler (s.49)", "-lık, -lik eki. Okutucu harf kullanılmaz."]
+      - ["گوزلّك", "گوزللك", "Türkçe kelimelerin grameri (s.23)", "Türkçe kelimelerde şedde aslâ kullanılmaz."]
+      - ["گوزەللكلر", "گوزللكلر", "He okutucusu (s.25)", "Kapalı hecelerde he okutucusu kullanılmaz."]
+      - ["گوردو", "گوردی", "Ekler (s.46)", "Di'li geçmiş zaman eki, her zaman ve durumda dal ve ye harfleri ile yazılır."]
+    note: "kaya burada قیا (elifsiz) yazılmış: ELF-02 (ilk hece açık, kalın harfle başlıyor). 3. satırdaki çiçeklik (چیچكلك) cümlede geçmiyor (cümlede çiçeklerin چیچكلرڭ var); kitap -lık ekinin kuralını göstermek için bu kelimeyi kullanmış olabilir."
+  - latin: "Hocanızın söylediklerini iyice dinlediğinizden ve anladığınızdan emin misiniz ki duyduğunuz ama bilmediğiniz mes'eleleri önünüzdeki kâğıdınıza yazmıyorsunuz?"
+    ottoman: "خواجەڭزڭ سویلەدكلرینی اییجە دیڭلەدیگڭزدن و آڭلادیغڭزدن امینمیسڭزكە دویدیغڭز اما بیلمدیگڭز مسئلەلری أوڭڭزدەكی كاغدیڭزە یازمییورسڭز ؟"
+    page: [69, 70]
+    errors:
+      - ["خواجاڭز", "خواجەڭز", "Tamamlayıcı imlâ kaideleri (s.65)", "Bu kelime Farsça olup, böyle kelimelerin aslî yapısı muhâfaza edilir."]
+      - ["سویلەدیكلرینی", "سویلەدكلرینی", "Ekler (s.52)", "-dık, -dik eki. Araya okutucu gelmez."]
+      - ["سویلەدكلریڭی", "سویلەدكلرینی", "Kaynaştırma ünsüzü", "Bir iyelik eki ile hâl eki arasına gelen kaynaştırma ünsüzüne zamir n'si denir ve normal nun suretinde yazılır."]
+      - ["ایییجە", "اییجە", "Kökler (s.27)", "Böyle kelimelerde üç ye harfi yan yana gelmez. Ayrıca i sesi gerektirse dahi iki ye harfi yeterlidir."]
+      - ["طویدیغڭز", "دویدیغڭز", "Tı harfi (s.32)", "O sesi vurgusu, u sesi vurgusundan daha kalındır. Tı harfi kalın de sesi ile okunuşunda bilhassa a ve o seslerini verir. Hulâsa, buradaki u sesi için dal tercih edilmelidir."]
+      - ["بیلمەدگیڭز", "بیلمدیگڭز", "Ekler (s.52 ve 42)", "-dik eki normalde okutucusuz yazılır. Fakat kendinden sonraki harfle birleşmeyen bir harf olan dal harfinin bulunduğu hece açık hece olduğu için ye okutucusu ile birlikte yazılır. İkinci çoğul şahıs iyelik eki olan -nız, -niz ekinde okutucu kullanılmaz."]
+      - ["ئوڭڭز", "اوڭڭز", "ö ve ü sesi (s.26)", "Ö ve ü seslerinin, o ve u seslerinden ayırt edilebilmesi için tercih edilmiş fakat ölüm, ürkmek gibi birkaç kelime dışında yerleşmemiştir. Ön kelimesi ise çok kullanılan bir kelime olarak sâbit bir yapısı olduğundan elif harfi ile yazılmalıdır."]
+      - ["یازمەیور", "یازمایور", "Ekler (s.63)", "Nehiylerin ilâve ek alımlarında ya bu yapılar muhâfaza edilmelidir."]
+    note: "Cümlede 'yazmıyorsunuz' یازمییورسڭز (ye'li varyant) yazılmış; tabloda doğru olarak یازمایور verilmiş — ikisi de EK-SIM-NEG'e göre geçerli."
+  - latin: "Yaptığın şeyi beğendin mi?"
+    ottoman: "یاپدیغڭ شیئی بگندڭمی ؟"
+    page: 70
+    errors:
+      - ["بگندیمی", "بگندڭمی", "Nazal nun (s.29)", "Kim beğendi mi? Sen. Nazal nun ile yazılacak. 2. tekil şahıs fiil eki."]
+      - ["بگندیڭمی", "بگندڭمی", "Ekler (s.65)", "Kendinden sonraki harflere birleşmeyen harfler kapalı hecede ye okutucusu almaz."]
+  - latin: "Sen kendi gölgenin üzerine basabilir misin?"
+    ottoman: "سن كندی گولگەڭڭ اوزرینە باصابیلیرمیسڭ ؟"
+    page: 70
+    errors:
+      - ["گولگەنڭ", "گولگەڭڭ", "Nazal nun (s.41)", "İkinci tekil şahıs mülkiyet olduğu için nazal nun ile yazılmıştır. İlâve ek alımında bir önceki yapı bozulamaz. Dolayısıyla tamlama için yazılan ikinci nazal nun'dan önceki mülkiyet eki olan nazal nun korunmalıdır."]
+      - ["اوزەرینە", "اوزرینە", "He okutucusu (s.33)", "Ze harfinden sonraki he okutucusu kullanılmamalıdır. Zira bu kelimenin aslı üzre olup klişeleşmiş sâbit şekli böyledir."]
+      - ["اوزەریڭە", "اوزرینە", "Kaynaştırma ünsüzü", "Bir iyelik eki ile hâl eki arasına gelen kaynaştırma ünsüzüne zamir n'si denir ve normal nun suretinde yazılır."]
+      - ["باصابیلر", "باصابیلیر", "Ekler (s.43)", "Geniş zaman kipinde okunan her sesin okutucu harf ile gösterilmesi esastır."]
+      - ["باسابیلیر", "باصابیلیر", "Sad harfi (s.31)", "Kalın sesli hecelerde sad harfi kullanılır."]
+  - latin: "Öğle vakti yazınızı yazdığınızda yanınızdaki küçük oğlan çocuğu kimdi?"
+    ottoman: "أوگلە وقتی یازیڭزی یازدیغڭزدە یانڭزدەكی كوچك اوغلان چوجغی كیمدی ؟"
+    page: 71
+    errors:
+      - ["یانیڭز", "یانڭز", "Mülkiyet eki (s.41)", "Mülkiyet eklerinden önce, kendinden sonraki harfle birleşen bir harf gelirse mülkiyet ekleri okutucu almazlar."]
+      - ["یانیڭزدەكە", "یانڭزدەكی", "Ekler (s.42)", "Bulunma ifade eden -ki ye okutucusu ile yazılır."]
+  - latin: "Kuyruklu güvercinler kelebeklerle birlikte uçtu mu?"
+    ottoman: "قویروقلی گوگرجینلر كلەبكلرلە برلكدە اوچدیمی ؟"
+    page: 71
+    errors:
+      - ["گوگرجن", "گوگرجین", "Okutucu ye (s.27)", "İsimlerin yalın hâllerindeki okutucu ye harflerinin gösterilmesi mutlaktır."]
+      - ["اوچتی", "اوچدی", "Ekler (s.46)", "3. tekil şahıs geçmiş zaman eki her hâlükârda dal ve ye harfleri ile yazılır."]
+      - ["برلیكدە", "برلكدە", "Ekler (s.49)", "-lık, -lik eki. Okutucu harf kullanılmaz."]
+      - ["اوچدی می", "اوچدیمی", "Tamamlayıcı imlâ kaideleri (s.65)", "Soru ekleri şimdiki imlâda ayrı yazılır ama Osmanlıcada bitişik yazılır."]
+  - latin: "Söyle ona, saksının yanındaki su dolu toprak testinin ağzını kapasın!"
+    ottoman: "سویلە اوڭا، صاقسینڭ یانندەكی صو طولی طوپراق دستینڭ آغزینی قپاسین !"
+    page: 71
+    errors:
+      - ["صاقسنڭ", "صاقسینڭ", "Kökler (s.63)", "Saksı kelimesinin yazımında ye okutucusu vardır ve ek alımında düşmez."]
+      - ["یانڭدە", "یانندە", "Kaynaştırma ünsüzü", "Bir iyelik eki ile hâl eki arasına gelen kaynaştırma ünsüzüne zamir n'si denir ve normal nun suretinde yazılır."]
+      - ["دولی", "طولی", "Tı harfi (s.32)", "Türkçe kelimelerdeki kalın de seslerini tı harfi karşılar."]
+      - ["تەستی", "دستی", "Okutucu he (s.25)", "He okutucusu ilk hecelerde ve kapalı hecelerde gelmez. Ayrıca bu kelime Fârisî olduğu için aslî yapısı bozulmaz."]
+      - ["آغضی", "آغزی", "Türkçe asıllı kelimeler (s.21)", "Türkçe asıllı kelimelerde altı harf kullanılmaz. Bunlardan biri de dad harfidir."]
+      - ["قپاسڭ", "قپاسین", "Tamamlayıcı imlâ kaideleri (s.47)", "3. tekil şahıs emir kipi. Hem nef ile olmaz, hem de ye okutucusu kullanılır."]
+    note: "kapasın قپاسین (elifsiz) yazılmış: ELF-02."
+  - latin: "Top zıplatarak oynamakta olan bahçedeki çocukcağıza sinirlenmeksizin koştuğunda ve sonra da düştüğünde ona yardım etmelisiniz ki ağlamasını kessin ve sussun."
+    ottoman: "طوپ زیپلاتارق اوینامقدە اولان باغچەدەكی چوجقجغزە سیڭیرلنمكسزین قوشدیغندە و صوڭرە دە دوشدیگندە اوڭا یاردیم ایتملیسڭزكە آغلامەسنی كسسین و صوصسون ."
+    page: 72
+    errors:
+      - ["زیپلاتاراق", "زیپلاتارق", "Ekler (s.53)", "-arak, -erek ekinin ikinci hecesine elif okutucusu gelmez."]
+      - ["زیپلەتارق", "زیپلاتارق", "Kökler (s.24)", "Kelimenin kökü zıplatmak olduğu için he değil elif harfiyle yazılmalıdır. Sondaki ekte de klişe yapısından dolayı elif olmaz."]
+      - ["ظیپلا", "زیپلا", "Türkçe asıllı kelimeler (s.22)", "Türkçe asıllı kelimelerde kullanılmayan altı harften birisi de zı harfidir. Bu kelime ze harfi ile yazılacak."]
+      - ["اوینامقطە", "اوینامقدە", "Tı harfi (s.33 ve 45)", "Kalın sesli dahi olsa, hiçbir isim veya fiil ekinde sad ve tı harfleri kullanılmaz."]
+      - ["اوینامقتە", "اوینامقدە", "Ekler (s.45)", "İsmin hâl eki -de, -da sâbit yapısı itibariyle bozulmaz."]
+      - ["سینیر", "سیڭیر", "Nazal nun (s.30)", "Sinir kelimesi nazal nun ile yazılan Türkçe kelimelerdendir."]
+      - ["دوشدیغی", "دوشدیگی", "Ekler (s.52)", "Kalın sesli bir kelimede kalın ekler, incelerinde ince ekler kullanılır. -dık, -dik ekinde okutucu harf kullanılmaz."]
+      - ["یاردم", "یاردیم", "Kökler (s.27)", "Köklerde okutucu imlâ kaideleri tamamen geçerlidir. Ve ye okutucuları terk edilemez."]
+      - ["آغلاماسنی", "آغلامەسنی", "Ekler (s.51)", "Tahfîfî masdar olmak hasebiyle ek alımı bu yapının üzerine gelmiştir."]
+      - ["كسیڭ", "كسسین", "Ekler (s.47)", "3. tekil şahıs emir kipi sin, ye ve nun harfleri ile yazılır."]
+      - ["صوصصون", "صوصسون", "Sad harfi (s.33)", "Kalın sesli dahi olsa, hiçbir isim veya fiil ekinde sad ve tı harfleri kullanılmaz."]
+    note: "Kitabın s.33/45/63/65 gibi atıfları kitabın kendi sayfa numaralarıdır; bu dosyadaki kural kimlikleriyle eşleşmeleri: s.21–23 ORG-*, s.24 ELF-*, s.25 HE-*, s.26 VAV-*, s.27 YE-*, s.29–30 KEF-04*, s.31–33 SAD/TI/ST, s.41–53 EK-*, s.63–65 TMK-*."
+
+# ---------------------------------------------------------------------
+# EL YAZISI NOTLARI (s.14) — dijital çıktıyı etkilemez; prompt'a koymaya gerek yok
+# ---------------------------------------------------------------------
+handwriting_notes:
+  - "ن ض ق ش kelime sonunda veya tek başına yazılınca noktaları kuyruk şeklinde yazılır."
+  - "İki ve üç noktalı harflerin (پ ت ث چ ژ ڭ ی) noktaları birleştirilerek yazılır."
+  - "Bazı harflerin şekli basitleşir: ج چ ح خ س ش ك ڭ"
+  - "ط ظ ك ڭ elif ile birleşince şekil değiştirir (طا ظا كا ڭا)."
+  - "Kâf'tan sonra lam veya kef gelince kâf'ın şekli değişir (كل كك كگ كڭ)."
+
+# ---------------------------------------------------------------------
+# İNDEKS — araç çağrısı için
+# ---------------------------------------------------------------------
+index:
+  by_sound:
+    a: [OKT-00, ELF-01, ELF-02, ELF-03, ELF-04, HE-03, HE-04]
+    e: [OKT-00, HE-01, HE-02, HE-04, YE-05]
+    o_ö_u_ü: [OKT-00, VAV-01, VAV-02, VAV-03, VAV-04, VAV-05]
+    ı_i: [OKT-00, YE-01, YE-02, YE-03, YE-04]
+    s: [KI-01, SAD-01, SAD-02, SAD-03, ST-01, ST-02, ST-03]
+    t: [KI-01, TI-01, TI-02, TI-03, TI-04, ST-01, ST-02, ST-03]
+    d: [KI-01, TI-05, TI-06, ST-01, ST-03]
+    k: [KI-01, KEF-00, KEF-01]
+    g_ğ: [KI-01, KEF-00, KEF-02, KEF-03]
+    h: [KI-01]
+    n: [KEF-04, KEF-04a, KEF-04b, KEF-04c, KEF-04d, KEF-04e, KEF-04f]
+    y_v: [KEF-03, KI-02]
+    diğer_ünsüzler: [KI-02]
+  by_position:
+    kelime_başı: [ELF-03, HE-02, VAV-03, YE-02]
+    kelime_sonu: [ELF-04, HE-03, VAV-04]
+    ilk_hece: [HE-01, TI-01, TI-05, ELF-02]
+    sâkin: [SAD-02, TI-04]
+  by_topic:
+    köken: [TRO-00, ORG-01, ORG-02, ORG-B1, ORG-B2, ORG-B3, ORG-B4, ORG-B5, ORG-B6]
+    kapsam: [TRO-00, TRO-01, TRO-02]
+    ekler_genel: [TRO-02, HE-03, VAV-05, YE-03, KEF-04a, KEF-04b, KEF-04c, KEF-04d, ST-01]
+    isteğe_bağlı: [ELF-02, HE-02, VAV-02, VAV-03, KEF-04f]
+    kalıp_listeler: [ORG-02, VAV-02, YE-05, KEF-03, KEF-04e, TI-02, KLS-01, KLS-02, KLS-03, KLS-04]
+    metin: [PUNCT-01, NUM-01, NUM-02]
+    kök_ek_birleşimi: [KE-00, KE-01, KE-02, KE-03, KE-04, KE-05, KE-06, KE-07, KE-08, YP-01, YP-02]
+    ek_ek_birleşimi: [EE-01, EE-02, EE-03, EE-04, EE-05]
+    tamamlayıcı_kaideler: [TMK-01, TMK-02, TMK-03, TMK-04, TMK-05, TMK-06, TMK-07, TMK-08, TMK-09, TMK-10, TMK-11, TMK-12, TMK-13, TMK-14, TMK-15, TMK-16, TMK-17, TMK-18, TMK-19]
+    boşluk_bitişiklik: [AT-02, AT-04, FT-01, FT-KES, FT-BIR, FE-ON, TMK-09, TMK-13, EK-SOR, EK-KI1, EK-KI2, EE-03, YE-03, CEK-BRL]
+    arapça_tamlama: [AT-01, AT-02, AT-03, AT-04, AT-05, AT-06, AT-07, AT-08, AT-09]
+    farsça_tamlama_ve_ekler: [FT-00, FT-01, FT-02, FT-03, FT-SIF, FT-ZIN, FT-KES, FT-BEY, FT-BIR, FT-TES, FE-SON, FE-ON, FE-SAY]
+    izafet_yazımı: [FT-01, FT-02, FT-03]
+    çekim_tabloları: [CEK-00, CEK-DI, CEK-MIS, CEK-SIM, CEK-ACK, CEK-GEN, CEK-SRT, CEK-IST, CEK-GRK, CEK-EMR, CEK-EKF, CEK-BRL]
+  by_suffix:
+    isim_hal: {ilgi: EK-ILG, belirtme: EK-BEL, yönelme: EK-YON, bulunma: EK-BUL, ayrılma: EK-AYR, vasıta: EK-VAS, eşitlik: EK-ESI}
+    iyelik: {1t: EK-IY1, 2t: EK-IY2, 3t: EK-IY3, 1ç: EK-IY4, 2ç: EK-IY5, 3ç: EK-IY6}
+    diğer_isim: {çoğul: EK-COK, soru: EK-SOR, aitlik_ki: EK-KI1, bağlaç_ki: EK-KI2, bildirme_dır: EK-FF-DIR}
+    fiil_zaman: {geniş: [EK-GEN, EK-GEN-NEG], şimdiki_yor: [EK-SIM, EK-SIM-NEG], şimdiki_makta: EK-MKT, miş: EK-MIS, di: EK-DI, gelecek: [EK-ACK, EK-ACK-NEG]}
+    fiil_kip: {emir_2t: EK-EMR, emir_3t: EK-EMR-3S, emir_2ç: EK-EMR-2P, emir_3ç: EK-EMR-3P, şart: EK-SRT, istek: EK-IST, gereklilik: EK-GRK, yeterlik: EK-YTR}
+    isimden_isim: {lık: EK-II-LIK, cı: EK-II-CI, lı: EK-II-LI, sız: EK-II-SIZ, cık_cağız: EK-II-CIK, daş: EK-II-DAS}
+    isimden_fiil: {la: EK-IF-LA, lan: EK-IF-LAN, laş: EK-IF-LAS}
+    fiilden_fiil: {ettirgen_dır: EK-FF-DIR, ettirgen_t: EK-FF-T, edilgen_dönüşlü: EK-FF-NN, işteş: EK-FF-S}
+    fiilden_isim: {mak: EK-FI-MAK, ma: EK-FI-MA, ış: EK-FI-IS, diğer: EK-FI-DIGER}
+    sıfat_fiil: {an: EK-SF-AN, ası: EK-SF-ASI, maz: EK-SF-MAZ, r: EK-SF-R, dık: EK-SF-DIK, acak: EK-SF-ACK, mış: EK-SF-MIS}
+    zarf_fiil: EK-ZF
+    sayı: EK-SAY
